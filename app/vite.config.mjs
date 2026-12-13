@@ -9,6 +9,7 @@ const mirror={name:'portfolio-pages',configureServer(server){server.middlewares.
 export default defineConfig({
   build: {
     outDir: "dist/client",
+    target: "es2022",
   },
   optimizeDeps: {
     include: ["react", "react-dom/client"],

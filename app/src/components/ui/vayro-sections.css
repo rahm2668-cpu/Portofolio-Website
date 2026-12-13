@@ -1,0 +1,1564 @@
+@layer components {
+  :root {
+    --v-light: #FFFFFF;
+    --v-cool: #ECEFF1;
+    --v-dark: #070C14;
+    --v-dark-elevated: #111A28;
+    --v-line: #E3DFD6;
+    --v-dark-line: #232E3F;
+    --v-ink: #0F243E;
+    --v-muted: #5F6773;
+    --v-dark-ink: #F8F6F1;
+    --v-dark-muted: #9AA3B2;
+    --v-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  }
+
+  :root[data-theme=dark] {
+    --v-light: #0F1D30;
+    --v-cool: #13233A;
+    --v-dark: #050911;
+    --v-dark-elevated: #0D1624;
+    --v-line: #223856;
+    --v-dark-line: #1E2E45;
+    --v-ink: #F5F2EB;
+    --v-muted: #A7B4C7;
+    --v-dark-ink: #F8F6F1;
+    --v-dark-muted: #98A5B9;
+  }
+
+  /* Full-bleed Vayro band primitives */
+  .v-band {
+    position: relative;
+    width: 100%;
+  }
+  .v-container {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-left: 60px;
+    padding-right: 60px;
+  }
+
+  .v-mono-eyebrow {
+    display: inline-block;
+    font-family: var(--v-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--v-muted);
+  }
+  .v-mono-eyebrow-dark {
+    color: var(--v-dark-muted);
+  }
+  .v-mono-index {
+    display: block;
+    font-family: var(--v-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--v-muted);
+    margin-bottom: 28px;
+  }
+  .v-body-muted {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.62;
+    letter-spacing: -.005em;
+    color: var(--v-muted);
+  }
+  .v-body-dark-muted {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.62;
+    color: var(--v-dark-muted);
+  }
+  .v-section-h2 {
+    margin: 14px 0 0;
+    font-family: var(--font-sans);
+    font-size: clamp(32px, 3.4vw, 46px);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -.04em;
+    color: var(--v-ink);
+  }
+  .v-section-h2-dark {
+    color: var(--v-dark-ink);
+  }
+  .v-display-h2 {
+    margin: 12px 0 0;
+    font-family: var(--font-sans);
+    font-size: clamp(40px, 4.4vw, 60px);
+    font-weight: 600;
+    line-height: .96;
+    letter-spacing: -.05em;
+    color: var(--v-ink);
+  }
+  .v-display-h2-dark {
+    color: var(--v-dark-ink);
+  }
+
+  /* Vayro dot-suffix capsule pills */
+  .v-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 22px;
+    border-radius: 9999px;
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: -.01em;
+    line-height: 1;
+    transition: transform .22s cubic-bezier(.22, 1, .36, 1), background-color .22s ease, border-color .22s ease, color .22s ease;
+  }
+  .v-pill:hover {
+    transform: translateY(-2px);
+  }
+  .v-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  .v-pill-outline {
+    background: transparent;
+    color: var(--v-ink);
+    border: 1px solid var(--v-line);
+  }
+  .v-pill-outline:hover {
+    border-color: var(--v-ink);
+    background: rgba(15, 36, 62, .04);
+  }
+  .v-pill-solid {
+    background: var(--v-ink);
+    color: var(--v-light);
+    border: 1px solid var(--v-ink);
+  }
+  .v-pill-solid:hover {
+    opacity: .9;
+  }
+  .v-pill-white {
+    background: #FFFFFF;
+    color: #070C14;
+    border: 1px solid #FFFFFF;
+  }
+  .v-pill-white:hover {
+    background: #F4F1EA;
+  }
+  .v-pill-dark-outline {
+    background: transparent;
+    color: var(--v-dark-ink);
+    border: 1px solid var(--v-dark-line);
+  }
+  .v-pill-dark-outline:hover {
+    border-color: rgba(248, 246, 241, .55);
+    background: rgba(255, 255, 255, .05);
+  }
+
+  /* =========================================================
+     SECTION 2: VAYRO ABOUT BAND
+     ========================================================= */
+  .v-about-band {
+    background: var(--v-light);
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    border-top: 1px solid var(--v-line);
+    padding: 108px 0 76px;
+  }
+  .v-top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--v-line);
+    margin-bottom: 64px;
+  }
+  .v-about-split {
+    display: grid;
+    grid-template-columns: minmax(260px, .36fr) minmax(0, .64fr);
+    gap: 64px;
+    align-items: start;
+    margin-bottom: 84px;
+  }
+  .v-about-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+    max-width: 340px;
+  }
+  .v-about-statement {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(28px, 3.1vw, 44px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -.04em;
+    color: var(--v-ink);
+  }
+  .v-reveal-word {
+    opacity: .24;
+    transition: opacity .35s ease;
+  }
+  .v-reveal-word.is-lit {
+    opacity: 1;
+  }
+  .v-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--v-line);
+  }
+  .v-stat-cell {
+    padding: 36px 20px 12px;
+    text-align: center;
+  }
+  .v-stat-cell + .v-stat-cell {
+    border-left: 1px solid var(--v-line);
+  }
+  .v-stat-num {
+    margin: 0 0 8px;
+    font-family: var(--font-sans);
+    font-size: clamp(42px, 4.8vw, 68px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -.05em;
+    color: var(--v-ink);
+  }
+  .v-stat-label {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--v-muted);
+  }
+
+  /* =========================================================
+     SECTION 3: VAYRO GALLERY MARQUEE
+     ========================================================= */
+  .v-gallery-band {
+    background: var(--v-light);
+    padding: 0 0 112px;
+  }
+  .v-marquee-viewport {
+    overflow: hidden;
+    width: 100%;
+  }
+  .v-marquee-track {
+    display: flex;
+    gap: 16px;
+    width: max-content;
+    padding: 0 16px;
+    animation: v-marquee-scroll 36s linear infinite;
+  }
+  .v-marquee-viewport:hover .v-marquee-track,
+  .v-marquee-viewport:focus-within .v-marquee-track {
+    animation-play-state: paused;
+  }
+  .v-marquee-card {
+    position: relative;
+    flex: 0 0 auto;
+    width: 336px;
+    height: 400px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0D1827;
+    border: 1px solid var(--v-line);
+  }
+  .v-marquee-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+  }
+  .v-marquee-card:hover img {
+    transform: scale(1.05);
+  }
+  .v-marquee-caption {
+    position: absolute;
+    inset: auto 14px 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(7, 12, 20, .74);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, .12);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #F8F6F1;
+  }
+  .v-mono-tag {
+    font-family: var(--v-mono);
+    font-size: 11px;
+    color: #C5A25D;
+  }
+  .v-marquee-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .v-marquee-cat {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: #B4BECB;
+    white-space: nowrap;
+  }
+  @keyframes v-marquee-scroll {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  /* =========================================================
+     SECTION 4: VAYRO SELECTED WORK (DARK STICKY DECK + ARCHIVE)
+     ========================================================= */
+  .v-work-band {
+    background: var(--v-dark);
+    color: var(--v-dark-ink);
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    border-top: 1px solid var(--v-dark-line);
+    padding: 120px 0 112px;
+  }
+  .v-work-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 400px);
+    gap: 40px;
+    align-items: end;
+    margin-bottom: 52px;
+  }
+  .v-work-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .v-work-scroll-track {
+    position: relative;
+    height: 360vh;
+  }
+  .v-work-sticky-frame {
+    position: sticky;
+    top: 84px;
+    min-height: calc(100vh - 96px);
+    display: flex;
+    align-items: center;
+    padding: 24px 0;
+  }
+  .v-work-stage-grid {
+    display: grid;
+    grid-template-columns: minmax(120px, .22fr) minmax(0, .48fr) minmax(240px, .3fr);
+    gap: 40px;
+    align-items: center;
+  }
+  .v-work-index-col {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .v-work-counter {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    line-height: 1;
+  }
+  .v-work-counter-main {
+    font-size: clamp(64px, 7.2vw, 108px);
+    font-weight: 500;
+    letter-spacing: -.06em;
+    color: var(--v-dark-ink);
+  }
+  .v-work-counter-total {
+    font-family: var(--v-mono);
+    font-size: 16px;
+    color: var(--v-dark-muted);
+  }
+  .v-work-stepper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .v-work-step-btn {
+    min-width: 36px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 9999px;
+    border: 1px solid var(--v-dark-line);
+    background: transparent;
+    color: var(--v-dark-muted);
+    font-family: var(--v-mono);
+    font-size: 11px;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .v-work-step-btn:hover {
+    border-color: rgba(248, 246, 241, .45);
+    color: var(--v-dark-ink);
+  }
+  .v-work-step-btn.is-active {
+    background: var(--v-dark-ink);
+    border-color: var(--v-dark-ink);
+    color: var(--v-dark);
+  }
+
+  .v-work-deck-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  .v-work-deck {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10.6;
+    margin-top: 38px;
+  }
+  .v-work-deck-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--v-dark-elevated);
+    border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, .55);
+    transition: transform .55s cubic-bezier(.22, 1, .36, 1), opacity .42s ease;
+  }
+  .v-work-deck-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .v-work-deck-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(7, 12, 20, .08) 0%, rgba(7, 12, 20, .38) 100%);
+    pointer-events: none;
+  }
+  .v-work-deck-pills {
+    position: absolute;
+    inset: 50% 16px auto;
+    transform: translateY(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+  .v-work-deck-pills span {
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: rgba(16, 22, 32, .74);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, .16);
+    font-family: var(--v-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: #FFFFFF;
+  }
+  .v-keep-scrolling {
+    margin: 0;
+    font-family: var(--v-mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    color: var(--v-dark-muted);
+  }
+
+  .v-work-detail-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .v-dark-status-pill {
+    display: inline-flex;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    border: 1px solid rgba(197, 162, 93, .55);
+    background: rgba(197, 162, 93, .12);
+    font-family: var(--v-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    color: #DEC17E;
+  }
+  .v-work-detail-title {
+    margin: 0;
+    font-size: clamp(22px, 2vw, 28px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -.03em;
+    color: var(--v-dark-ink);
+  }
+  .v-work-detail-desc {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--v-dark-muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .v-work-detail-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 6px;
+  }
+  .v-mono-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--v-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .04em;
+    color: var(--v-dark-ink);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(248, 246, 241, .32);
+    transition: border-color .2s ease, color .2s ease;
+  }
+  .v-mono-link:hover {
+    border-color: #C5A25D;
+    color: #DEC17E;
+  }
+  .v-mono-link-muted {
+    color: var(--v-dark-muted);
+    border-bottom-color: var(--v-dark-line);
+  }
+
+  /* Full project archive inside the dark #work band */
+  .v-work-archive {
+    margin-top: 72px;
+    padding-top: 72px;
+    border-top: 1px solid var(--v-dark-line);
+    scroll-margin-top: 96px;
+  }
+  .v-work-archive-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 48px;
+  }
+  .v-work-archive .project {
+    border-bottom-color: var(--v-dark-line);
+  }
+  .v-work-archive .project-heading h3 {
+    color: var(--v-dark-ink);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -.03em;
+  }
+  .v-work-archive .eyebrow {
+    font-family: var(--v-mono);
+    color: #D7B874;
+    margin-bottom: 12px;
+  }
+  .v-work-archive .project-status {
+    background: rgba(197, 162, 93, .12);
+    border-color: rgba(197, 162, 93, .48);
+    color: #DEC17E;
+  }
+  .v-work-archive .text-button {
+    background: transparent;
+    border-color: var(--v-dark-line);
+    color: var(--v-dark-ink);
+  }
+  .v-work-archive .text-button:hover {
+    background: rgba(255, 255, 255, .06);
+    border-color: rgba(248, 246, 241, .5);
+  }
+  .v-work-archive .project-gallery {
+    background: var(--v-dark-elevated);
+    border-color: var(--v-dark-line);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .38);
+  }
+  .v-work-archive .gallery-toolbar p,
+  .v-work-archive .gallery-controls span {
+    color: var(--v-dark-muted);
+  }
+  .v-work-archive .gallery-controls button {
+    background: rgba(255, 255, 255, .05);
+    border-color: var(--v-dark-line);
+    color: var(--v-dark-ink);
+  }
+  .v-work-archive .project-details p,
+  .v-work-archive .project-access-note {
+    color: var(--v-dark-muted);
+  }
+  .v-work-archive .project-details h4,
+  .v-work-archive .v-features-heading {
+    color: #D7B874;
+    font-family: var(--v-mono);
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .v-work-archive .tech-stack span,
+  .v-work-archive .project-features {
+    color: var(--v-dark-ink);
+  }
+  .v-work-archive .tech-stack img {
+    filter: invert(1);
+  }
+
+  /* =========================================================
+     SECTION 5: VAYRO SERVICES / CAPABILITIES (4-COL HAIRLINE)
+     ========================================================= */
+  .v-services-band {
+    background: var(--v-light);
+    padding: 120px 0 124px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 760px;
+  }
+  .v-centered-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    margin-bottom: 72px;
+  }
+  .v-centered-header .v-section-h2 {
+    margin: 0;
+  }
+  .v-centered-lead {
+    max-width: 52ch;
+    margin-bottom: 8px;
+  }
+  .v-services-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .v-service-col {
+    display: flex;
+    flex-direction: column;
+    padding: 0 28px;
+  }
+  .v-service-col:first-child {
+    padding-left: 0;
+  }
+  .v-service-col:last-child {
+    padding-right: 0;
+  }
+  .v-service-col + .v-service-col {
+    border-left: 1px solid var(--v-line);
+  }
+  .v-service-title {
+    margin: 0 0 12px;
+    font-size: clamp(21px, 1.8vw, 25px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -.03em;
+    color: var(--v-ink);
+  }
+  .v-service-desc {
+    margin: 0 0 32px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--v-muted);
+  }
+  .v-service-art {
+    margin-top: auto;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--v-line);
+  }
+  .v-service-art-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* =========================================================
+     SECTION 6: VAYRO PROCESS / EXPERIENCE SCRUBBER (DARK)
+     ========================================================= */
+  .v-process-band {
+    background: var(--v-dark);
+    color: var(--v-dark-ink);
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+    border-top: 1px solid var(--v-dark-line);
+    padding: 120px 0 96px;
+  }
+  .v-process-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 40px;
+  }
+  .v-process-sub {
+    max-width: 40ch;
+  }
+  .v-process-scroll-track {
+    position: relative;
+    height: 260vh;
+  }
+  .v-process-sticky-frame {
+    position: sticky;
+    top: 84px;
+    min-height: calc(100vh - 96px);
+    display: flex;
+    align-items: center;
+  }
+  .v-process-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .v-process-role-meta {
+    margin: 0 0 12px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--v-mono);
+    font-size: 12px;
+    color: #D7B874;
+  }
+  .v-process-step-title {
+    margin: 0 0 28px;
+    font-size: clamp(32px, 4.2vw, 56px);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -.045em;
+    color: var(--v-dark-ink);
+  }
+  .v-process-card {
+    width: 100%;
+    max-width: 680px;
+    padding: 28px 32px;
+    border-radius: 18px;
+    background: var(--v-dark-elevated);
+    border: 1px solid var(--v-dark-line);
+    text-align: left;
+    margin-bottom: 24px;
+  }
+  .v-process-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--v-dark-line);
+  }
+  .v-mono-tag-dark {
+    font-family: var(--v-mono);
+    font-size: 11px;
+    color: #D7B874;
+    letter-spacing: .06em;
+  }
+  .v-process-card-role {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--v-dark-ink);
+  }
+  .v-process-points {
+    margin: 0;
+    padding: 0 0 0 18px;
+    list-style: disc;
+    color: var(--v-dark-muted);
+    font-size: 14.5px;
+    line-height: 1.72;
+  }
+  .v-process-points li + li {
+    margin-top: 6px;
+  }
+  .v-process-points li::marker {
+    color: #C5A25D;
+  }
+
+  .v-process-step-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 36px;
+  }
+  .v-process-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 1px solid var(--v-dark-line);
+    background: transparent;
+    color: var(--v-dark-muted);
+    font-size: 13px;
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .v-process-tab:hover {
+    border-color: rgba(248, 246, 241, .45);
+    color: var(--v-dark-ink);
+  }
+  .v-process-tab.is-active {
+    background: var(--v-dark-ink);
+    border-color: var(--v-dark-ink);
+    color: var(--v-dark);
+    font-weight: 600;
+  }
+  .v-mono-tab-idx {
+    font-family: var(--v-mono);
+    font-size: 11px;
+    opacity: .75;
+  }
+
+  /* Vayro bottom tick-mark ruler scrubber */
+  .v-ruler-wrap {
+    position: relative;
+    width: 100%;
+    padding: 20px 0 40px;
+  }
+  .v-ruler-ticks {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+  }
+  .v-tick {
+    width: 1px;
+    height: 24px;
+    background: rgba(255, 255, 255, .14);
+  }
+  .v-tick.is-major {
+    height: 44px;
+    background: rgba(255, 255, 255, .36);
+  }
+  .v-ruler-head {
+    position: absolute;
+    top: 4px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: left .18s ease-out;
+  }
+  .v-ruler-caret {
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #FFFFFF;
+    margin-bottom: 4px;
+  }
+  .v-ruler-line {
+    width: 2px;
+    height: 56px;
+    background: #FFFFFF;
+  }
+  .v-ruler-badge {
+    margin-top: 8px;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    background: #141B26;
+    border: 1px solid var(--v-dark-line);
+    font-family: var(--v-mono);
+    font-size: 11px;
+    letter-spacing: .06em;
+    color: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  /* =========================================================
+     SECTION 7: VAYRO WHY US / EDUCATION & STACK BENTO (COOL GRAY)
+     ========================================================= */
+  .v-bento-band {
+    background: var(--v-cool);
+    padding: 120px 0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 760px;
+  }
+  .v-split-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 400px);
+    gap: 40px;
+    align-items: end;
+    margin-bottom: 60px;
+  }
+  .v-split-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+  .v-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .v-bento-card {
+    position: relative;
+    min-height: 430px;
+    border-radius: 16px;
+    padding: 26px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .v-bento-portrait {
+    background: radial-gradient(circle at 52% 24%, #23436B 0%, #0E1F36 58%, #060D17 100%);
+    padding: 0;
+  }
+  .v-bento-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 10%;
+  }
+  .v-bento-portrait-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 52%, rgba(6, 12, 22, .88) 100%);
+    pointer-events: none;
+  }
+  .v-bento-portrait-foot {
+    position: absolute;
+    inset: auto 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #FFFFFF;
+  }
+  .v-bento-brand-mark {
+    font-family: var(--v-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .08em;
+  }
+  .v-bento-brand-sub {
+    font-size: 12.5px;
+    color: #CBD5E1;
+  }
+  .v-bento-white {
+    background: var(--v-light);
+    border: 1px solid var(--v-line);
+    color: var(--v-ink);
+  }
+  .v-bento-dark {
+    background: var(--v-dark);
+    border: 1px solid var(--v-dark-line);
+    color: var(--v-dark-ink);
+  }
+  .v-bento-badge-gold {
+    display: inline-flex;
+    padding: 6px 12px;
+    border-radius: 9999px;
+    background: rgba(197, 162, 93, .14);
+    border: 1px solid rgba(197, 162, 93, .45);
+    font-family: var(--v-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--brand-gold-text);
+  }
+  .v-bento-quote {
+    margin: 24px 0;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--v-ink);
+  }
+  .v-bento-foot-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+  }
+  .v-bento-foot-meta span {
+    color: var(--v-muted);
+  }
+  .v-bento-metric-top {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .v-bento-big-num {
+    font-size: 46px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: var(--v-dark-ink);
+  }
+  .v-bento-big-num-dark {
+    color: var(--v-ink);
+  }
+  .v-bento-metric-label {
+    font-size: 13.5px;
+    color: var(--v-dark-muted);
+  }
+  .v-bento-metric-label-light {
+    color: var(--v-muted);
+  }
+  .v-bento-tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+  }
+  .v-bento-tech-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid var(--v-dark-line);
+    font-size: 12.5px;
+    color: var(--v-dark-ink);
+  }
+  .v-bento-tech-chip img {
+    width: 15px;
+    height: 15px;
+    filter: invert(1);
+  }
+  .v-bento-tool-list {
+    list-style: none;
+    margin: 20px 0 16px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .v-bento-tool-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--v-cool);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--v-ink);
+  }
+  :root[data-theme=dark] .v-bento-tool-list img {
+    filter: invert(1);
+  }
+  .v-bento-skill-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .v-bento-skill-chips span {
+    padding: 5px 10px;
+    border-radius: 9999px;
+    border: 1px solid var(--v-line);
+    font-size: 11.5px;
+    color: var(--v-muted);
+  }
+
+  /* =========================================================
+     SECTION 8: VAYRO CREDENTIALS & ORGANIZATIONS CAROUSEL
+     ========================================================= */
+  .v-carousel-band {
+    background: var(--v-light);
+    padding: 120px 0 112px;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 680px;
+  }
+  .v-carousel-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 52px;
+  }
+  .v-two-tone-h2 {
+    max-width: 19ch;
+  }
+  .v-two-tone-h2 span {
+    color: var(--v-muted);
+  }
+  .v-carousel-arrows {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .v-circle-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--v-line);
+    background: var(--v-light);
+    color: var(--v-ink);
+    font-size: 18px;
+    display: grid;
+    place-items: center;
+    transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+  }
+  .v-circle-btn:hover {
+    border-color: var(--v-ink);
+    transform: translateY(-1px);
+  }
+
+  .v-carousel-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 60px;
+  }
+  .v-carousel-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    border: 1px solid var(--v-line);
+    scrollbar-width: none;
+  }
+  .v-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+  .v-cred-col {
+    flex: 0 0 300px;
+    min-height: 360px;
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    scroll-snap-align: start;
+    background: var(--v-light);
+  }
+  .v-cred-col + .v-cred-col {
+    border-left: 1px solid var(--v-line);
+  }
+  .v-cred-col-metric {
+    background: var(--v-cool);
+    justify-content: flex-end;
+    gap: 16px;
+  }
+  .v-cred-giant {
+    margin: 0;
+    font-size: 84px;
+    font-weight: 500;
+    line-height: .95;
+    letter-spacing: -.06em;
+    color: var(--v-ink);
+  }
+  .v-cred-metric-sub {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--v-muted);
+  }
+  .v-cred-col-crest {
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    gap: 28px;
+  }
+  .v-crest-shield {
+    width: 148px;
+    padding: 20px 12px 24px;
+    border: 2px solid var(--v-ink);
+    border-radius: 6px 6px 64px 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .v-crest-top,
+  .v-crest-bottom {
+    font-family: var(--v-mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    color: var(--v-ink);
+  }
+  .v-crest-banner {
+    width: calc(100% + 28px);
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: var(--v-ink);
+    color: var(--v-light);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  .v-cred-issuer {
+    margin: 0 0 4px;
+    font-size: 12.5px;
+    color: var(--v-muted);
+  }
+  .v-cred-title-sm {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    color: var(--v-ink);
+  }
+  .v-cred-org-mark {
+    margin: 0;
+    font-family: var(--v-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: var(--v-ink);
+  }
+  .v-cred-body {
+    margin: 24px 0;
+  }
+  .v-cred-quote-mark {
+    display: block;
+    font-family: var(--v-mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--brand-gold-text);
+    margin-bottom: 10px;
+  }
+  .v-cred-body h3 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -.02em;
+    color: var(--v-ink);
+  }
+  .v-cred-org-summary {
+    margin: 10px 0 0;
+    font-size: 13.5px;
+    line-height: 1.58;
+    color: var(--v-muted);
+  }
+  .v-cred-author {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+  }
+  .v-cred-author span {
+    color: var(--v-muted);
+  }
+
+  /* =========================================================
+     SECTION 9: VAYRO CONTACT CTA CARD & LIVE-CLOCK FOOTER
+     ========================================================= */
+  .v-contact-footer-wrap {
+    background: var(--v-light);
+    padding: 40px 20px 0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 560px;
+  }
+  .v-contact-section {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .v-cta-card {
+    background: var(--v-dark);
+    color: var(--v-dark-ink);
+    border-radius: 28px;
+    padding: 108px 64px 56px;
+    border: 1px solid var(--v-dark-line);
+  }
+  .v-cta-headline {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(38px, 4.8vw, 66px);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -.045em;
+    color: var(--v-dark-ink);
+  }
+  .v-cta-headline span {
+    color: var(--v-dark-muted);
+  }
+  .v-cta-divider {
+    height: 1px;
+    background: var(--v-dark-line);
+    margin: 72px 0 36px;
+  }
+  .v-cta-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .v-cta-copy {
+    max-width: 44ch;
+  }
+  .v-cta-copy p {
+    margin: 0 0 12px;
+    font-size: 15.5px;
+    line-height: 1.62;
+    color: var(--v-dark-muted);
+  }
+  .v-cta-quick-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--v-mono);
+    font-size: 12.5px;
+    color: var(--v-dark-muted);
+  }
+  .v-cta-quick-links a:hover {
+    color: var(--v-dark-ink);
+  }
+  .v-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .v-footer {
+    max-width: none !important;
+    margin-top: 0 !important;
+    padding: 76px 0 24px !important;
+    border-top: 0 !important;
+    background: var(--v-light);
+  }
+  .v-footer-inner {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .v-footer-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    flex-wrap: wrap;
+    margin-bottom: 52px;
+  }
+  .v-footer-hello {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .v-footer-email {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-sans);
+    font-size: clamp(26px, 3.2vw, 44px);
+    font-weight: 600;
+    letter-spacing: -.045em;
+    line-height: 1.1;
+    color: var(--v-ink);
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 2px;
+    padding-bottom: 6px;
+    transition: background-size .55s cubic-bezier(.22, 1, .36, 1);
+  }
+  .v-footer-email:hover {
+    background-size: 100% 2px;
+  }
+  .v-footer-email-arrow {
+    font-weight: 400;
+    transition: transform .28s cubic-bezier(.22, 1, .36, 1);
+  }
+  .v-footer-email:hover .v-footer-email-arrow {
+    transform: translateX(6px);
+  }
+  .v-footer-clocks {
+    display: flex;
+    gap: 36px;
+    flex-wrap: wrap;
+  }
+  .v-clock-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .v-clock-value {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    color: var(--v-ink);
+  }
+  .v-footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 28px;
+    padding-bottom: 36px;
+  }
+  .v-footer-nav a {
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    color: var(--v-ink);
+    transition: color .2s ease;
+  }
+  .v-footer-nav a:hover {
+    color: var(--brand-gold-text);
+  }
+  .v-footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--v-line);
+    padding-top: 24px;
+    margin-top: 28px;
+    font-size: 13px;
+    color: var(--v-muted);
+  }
+  .v-footer-socials {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .v-footer-socials a:hover,
+  .v-back-top:hover {
+    color: var(--v-ink);
+  }
+  .v-footer-end {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .v-back-top {
+    font-weight: 500;
+    color: var(--v-ink);
+  }
+
+  /* =========================================================
+     RESPONSIVE BREAKPOINTS (Tablet <= 1080px, Mobile <= 810px)
+     ========================================================= */
+  @media (max-width: 1080px) {
+    .v-container,
+    .v-carousel-shell,
+    .v-footer-inner {
+      padding-left: 32px;
+      padding-right: 32px;
+    }
+    .v-services-grid,
+    .v-bento-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .v-service-col {
+      padding: 0;
+    }
+    .v-service-col + .v-service-col {
+      border-left: 0;
+    }
+    .v-work-stage-grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .v-work-scroll-track,
+    .v-process-scroll-track {
+      height: auto;
+    }
+    .v-work-sticky-frame,
+    .v-process-sticky-frame {
+      position: relative;
+      top: 0;
+      min-height: auto;
+      padding: 0;
+    }
+    .v-keep-scrolling {
+      display: none;
+    }
+    .v-about-split,
+    .v-work-header,
+    .v-split-header {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .v-about-left {
+      order: 2;
+      max-width: none;
+    }
+    .v-about-statement {
+      order: 1;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .v-container,
+    .v-carousel-shell,
+    .v-footer-inner {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+    .v-about-band,
+    .v-work-band,
+    .v-services-band,
+    .v-process-band,
+    .v-bento-band,
+    .v-carousel-band {
+      padding-top: 76px;
+      padding-bottom: 76px;
+    }
+    .v-gallery-band {
+      padding-bottom: 76px;
+    }
+    .v-marquee-card {
+      width: 236px;
+      height: 290px;
+      border-radius: 12px;
+    }
+    .v-stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .v-stat-cell + .v-stat-cell {
+      border-left: 0;
+    }
+    .v-stat-cell:nth-child(even) {
+      border-left: 1px solid var(--v-line);
+    }
+    .v-stat-cell:nth-child(n+3) {
+      border-top: 1px solid var(--v-line);
+    }
+    .v-services-grid,
+    .v-bento-grid {
+      grid-template-columns: 1fr;
+    }
+    .v-bento-card {
+      min-height: 340px;
+    }
+    .v-process-header,
+    .v-carousel-header,
+    .v-work-archive-head {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .v-process-card {
+      padding: 22px 20px;
+    }
+    .v-contact-footer-wrap {
+      padding: 24px 12px 0;
+    }
+    .v-cta-card {
+      border-radius: 20px;
+      padding: 64px 24px 32px;
+    }
+    .v-cta-divider {
+      margin: 44px 0 28px;
+    }
+    .v-cta-actions {
+      width: 100%;
+    }
+    .v-cta-actions .v-pill {
+      width: 100%;
+    }
+    .v-cred-col {
+      flex: 0 0 270px;
+      min-height: 320px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v-marquee-track {
+      animation: none;
+    }
+    .v-reveal-word {
+      opacity: 1;
+    }
+  }
+}

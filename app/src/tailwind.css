@@ -16,6 +16,7 @@
   --color-soft: var(--muted);
   --color-highlight: var(--accent);
   --font-portfolio: var(--font-sans);
+  --font-editorial: var(--font-serif);
 }
 
 /* Theme-aware Typography colors, shared by every long-form text block. */

@@ -156,9 +156,9 @@ test('panel renders anonymous visit, country and date rollover in WIB, inside fo
   assert.match(fallback, /Statistics unavailable/);
   assert.doesNotMatch(fallback, /<strong>0<\/strong>/);
   const app = readFileSync(new URL('../src/Replica.jsx', import.meta.url), 'utf8');
-  const footer = app.match(/function Footer\(\)\{return (<footer.*?<\/footer>)/)?.[1];
+  const footer = app.match(/function Footer\(\)\s*\{\s*return\s*(<footer[\s\S]*?<\/footer>)/)?.[1];
   assert.ok(footer);
-  assert.match(footer, /<\/nav><\/div><VisitorActivity\/><div className="copyright">/);
+  assert.match(footer, /<\/nav>\s*<\/div>\s*<VisitorActivity\/>\s*<div className="copyright">/);
   assert.equal((app.match(/<VisitorActivity\/>/g) || []).length, 1);
   assert.doesNotMatch(app, /<Header\/><VisitorActivity\/>/);
   const css = readFileSync(new URL('../src/visitors.css', import.meta.url), 'utf8');

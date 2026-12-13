@@ -2,15 +2,28 @@
    The SVG silhouette is traced from Rahmawan's original photograph. */
 .hero-copy,.portrait-stage{animation:none}
 .hello img{transform-origin:right center;animation:hello-wave .7s .35s cubic-bezier(.34,1.56,.64,1) both}
-.portrait-reveal{position:relative;mask-image:linear-gradient(#000 85%,transparent);-webkit-mask-image:linear-gradient(#000 85%,transparent)}
-.portrait-reveal .portrait{animation:none;opacity:0;mask-image:none;-webkit-mask-image:none;filter:drop-shadow(0 12px 25px #0007)}
-.portrait-outline{position:absolute;inset:0;width:100%;height:100%;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none}
+.portrait-trigger{display:block;width:100%;padding:0;border:0;background:transparent;cursor:pointer;border-radius:16px}
+.portrait-reveal{position:relative;mask-image:linear-gradient(#000 86%,transparent);-webkit-mask-image:linear-gradient(#000 86%,transparent)}
+.portrait-stack{position:relative;width:100%;aspect-ratio:380/400;opacity:0}
+.portrait-reveal.is-ready .portrait-stack{animation:portrait-appear .15s 1.7s both}
+.portrait-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;opacity:0;transform:translateY(5px) scale(.985);transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 12px 25px #0007);pointer-events:none;will-change:opacity,transform}
+.portrait-layer.is-active{opacity:1;transform:translateY(0) scale(1)}
+.portrait-outline{position:absolute;inset:0;width:100%;height:100%;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;pointer-events:none}
 .portrait-reveal.is-ready .portrait-outline{animation:outline-exit .2s 1.75s both}
 .portrait-outline use{stroke-dasharray:1;stroke-dashoffset:.7}
 .portrait-reveal.is-ready .portrait-outline use{animation:portrait-draw 1s .7s ease-in-out both}
-.portrait-reveal.is-ready .portrait{animation:portrait-appear .15s 1.7s both}
 .portrait-halo{background:radial-gradient(ellipse at 50% 80%,#25466a55,transparent 70%);animation:halo-appear 1.2s .6s both}
 .portrait-caption{animation:caption-appear .5s 1.85s both}
+.portrait-controls{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;animation:caption-appear .5s 1.95s both}
+.portrait-dots{display:flex;align-items:center;justify-content:center}
+.portrait-dot{width:28px;height:44px;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer}
+.portrait-dot::after{content:'';display:block;width:6px;height:6px;border-radius:50%;background:#4d5a6f;transition:width .24s ease,background-color .24s ease,border-radius .24s ease}
+.portrait-dot:hover::after{background:var(--muted)}
+.portrait-dot[aria-current=true]::after{width:18px;border-radius:4px;background:var(--accent)}
+.portrait-pause{width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;border-radius:10px;cursor:pointer;transition:color .2s ease}
+.portrait-pause:hover{color:var(--text)}
+:root[data-theme=light] .portrait-dot::after{background:#9fb0c7}
+:root[data-theme=light] .portrait-dot[aria-current=true]::after{background:var(--accent)}
 .footer-about strong{color:var(--text);font-weight:750}
 @keyframes portrait-draw{from{stroke-dashoffset:.7}to{stroke-dashoffset:0}}
 @keyframes outline-exit{from{opacity:.6}to{opacity:0}}
@@ -20,7 +33,8 @@
 @keyframes hello-wave{0%{opacity:0;transform:translateY(16px) rotate(30deg)}65%{opacity:1;transform:translateY(-3px) rotate(-14deg)}100%{opacity:1;transform:translateY(0) rotate(0)}}
 :root[data-focus=true] .portrait-halo,:root[data-focus=true] .hello img{animation:none}
 @media(prefers-reduced-motion:reduce){
-  .portrait-reveal .portrait{opacity:1;animation:none!important}
+  .portrait-reveal .portrait-stack{opacity:1;animation:none!important}
+  .portrait-layer{transition:none!important;transform:none!important}
   .portrait-outline{display:none}
-  .portrait-caption,.portrait-halo,.hello img{animation:none!important;opacity:1;transform:none}
+  .portrait-caption,.portrait-controls,.portrait-halo,.hello img{animation:none!important;opacity:1;transform:none}
 }

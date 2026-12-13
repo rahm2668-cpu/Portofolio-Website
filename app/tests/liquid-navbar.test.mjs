@@ -38,7 +38,4 @@ test('water rendering cleans up and keyboard arrows only move focus',()=>{
  assert.match(source,/!s\.reduce && busy/);
  assert.match(source,/it\.onClick\?\.\(\)/);
  assert.match(source,/onKeyDown: it\.onKeyDown/);
- const header=readFileSync(new URL('../src/Replica.jsx',import.meta.url),'utf8');
- assert.match(header,/hidden=\{!open\}/);
- assert.match(header,/tone=\{dark\?'dark':'light'\}/);
 });

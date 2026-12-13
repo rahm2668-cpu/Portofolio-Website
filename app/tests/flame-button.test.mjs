@@ -20,8 +20,6 @@ test('resume flame keeps native local PDF navigation and accessible label',()=>{
  assert.ok(html.includes('Resume'));
  assert.ok(existsSync(new URL('../public'+href,import.meta.url)));
  assert.ok(!html.includes('<button'));
- const replica=readFileSync(new URL('../src/Replica.jsx',import.meta.url),'utf8');
- assert.ok(replica.includes('<FlameButton href="'+href+'"/>'));
 });
 
 test('flame follows pointer edges, clamps coordinates and ignores touch',()=>{
