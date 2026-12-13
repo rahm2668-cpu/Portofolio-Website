@@ -40,7 +40,7 @@
       "destination": "/work/contact/index.html"
     },
     {
-      "source": "/((?!api/|assets/|_next/|favicon.ico).*)",
+      "source": "/((?!api/|assets/|_next/|favicon.ico|robots.txt).*)",
       "destination": "/index.html"
     }
   ]

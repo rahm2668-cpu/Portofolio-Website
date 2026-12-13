@@ -201,7 +201,7 @@
     color: var(--v-ink);
   }
   .v-reveal-word {
-    opacity: .24;
+    opacity: .62;
     transition: opacity .35s ease;
   }
   .v-reveal-word.is-lit {
@@ -589,7 +589,7 @@
   }
   .v-work-archive .project-details p,
   .v-work-archive .project-access-note {
-    color: var(--v-dark-muted);
+    color: #C4CDD9;
   }
   .v-work-archive .project-details h4,
   .v-work-archive .v-features-heading {
@@ -959,7 +959,10 @@
     font-family: var(--v-mono);
     font-size: 11.5px;
     font-weight: 600;
-    color: var(--brand-gold-text);
+    color: #74551C;
+  }
+  :root[data-theme=dark] .v-bento-badge-gold {
+    color: #E3C685;
   }
   .v-bento-quote {
     margin: 24px 0;
@@ -1207,8 +1210,11 @@
     font-family: var(--v-mono);
     font-size: 18px;
     font-weight: 600;
-    color: var(--brand-gold-text);
+    color: #74551C;
     margin-bottom: 10px;
+  }
+  :root[data-theme=dark] .v-cred-quote-mark {
+    color: #E3C685;
   }
   .v-cred-body h3 {
     margin: 0;
