@@ -617,6 +617,11 @@
     border-color: var(--v-dark-line);
     color: var(--v-dark-ink);
   }
+  .v-work-archive .portfolio-prose {
+    --tw-prose-body: #C4CDD9;
+    --tw-prose-bold: #F8F6F1;
+    color: #C4CDD9;
+  }
   .v-work-archive .project-details p,
   .v-work-archive .project-access-note {
     color: #C4CDD9;
