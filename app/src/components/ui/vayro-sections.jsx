@@ -3,6 +3,7 @@ import {
   certificates,
   contact,
   experience,
+  featuredPractice,
   organizations,
   projects,
   skills,
@@ -19,7 +20,7 @@ const ABOUT_STATS = [
   {target: 6, suffix: '', label: 'Web projects built', decimals: 0},
   {target: 6, suffix: '', label: 'Verified certifications', decimals: 0},
   {target: 3.61, suffix: '', label: 'Management GPA · Uniga', decimals: 2},
-  {target: 4, suffix: '+', label: 'Work & organization roles', decimals: 0},
+  {target: 5, suffix: '+', label: 'Work & freelance roles', decimals: 0},
 ];
 
 const DISCIPLINES = [
@@ -238,7 +239,7 @@ export function VayroAboutBand() {
         setStatsVisible(true);
         observer.disconnect();
       }
-    }, {threshold: 0.25});
+    }, {threshold: 0.1});
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
@@ -250,7 +251,7 @@ export function VayroAboutBand() {
     }
     let rafId = 0;
     const start = performance.now();
-    const duration = 900;
+    const duration = 560;
     const tick = now => {
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -268,14 +269,14 @@ export function VayroAboutBand() {
       <div className="v-container">
         <div className="v-top-meta">
           <span className="v-mono-eyebrow">(ABOUT)</span>
-          <span className="v-mono-eyebrow">BANDUNG · INDONESIA</span>
+          <span className="v-mono-eyebrow">GARUT · WEST JAVA</span>
         </div>
 
         <div className="v-about-split">
           <div className="v-about-left">
             <p className="v-body-muted">
-              Management graduate from Universitas Garut combining hands-on administrative structure,
-              data processing, and hospitality mindset with modern full-stack web engineering.
+              Management graduate from Universitas Garut experienced in office administration,
+              Microsoft Excel tracking, GajiHub HRIS practice, and full-stack web engineering.
             </p>
             <a className="v-pill v-pill-outline" href="#experience">
               <span>How I work</span>
@@ -331,7 +332,7 @@ export function VayroGalleryBand() {
                 aria-hidden={duplicate ? 'true' : undefined}
                 tabIndex={duplicate ? -1 : undefined}
               >
-                <img src={item.image} alt={duplicate ? '' : item.alt} width="336" height="420" loading="lazy" decoding="async" />
+                <img src={item.image} alt={duplicate ? '' : item.alt} width="440" height="278" loading="lazy" decoding="async" />
                 <div className="v-marquee-caption">
                   <span className="v-mono-tag">{item.num}</span>
                   <span className="v-marquee-title">{item.title}</span>
@@ -530,6 +531,7 @@ export function VayroServicesBand({id = 'skills'} = {}) {
 
 export function VayroProcessBand({id = 'experience'} = {}) {
   const trackRef = useRef(null);
+  const manualLockUntil = useRef(0);
   const [stepIndex, setStepIndex] = useState(0);
   const [scrubberPct, setScrubberPct] = useState(0);
 
@@ -539,6 +541,7 @@ export function VayroProcessBand({id = 'experience'} = {}) {
 
     const updateFromScroll = () => {
       rafId = 0;
+      if (Date.now() < manualLockUntil.current) return;
       const track = trackRef.current;
       if (!track || window.innerWidth <= 960) return;
       const rect = track.getBoundingClientRect();
@@ -564,6 +567,7 @@ export function VayroProcessBand({id = 'experience'} = {}) {
   }, []);
 
   const selectStep = index => {
+    manualLockUntil.current = Date.now() + 900;
     setStepIndex(index);
     setScrubberPct(experience.length > 1 ? (index / (experience.length - 1)) * 100 : 0);
   };
@@ -575,11 +579,11 @@ export function VayroProcessBand({id = 'experience'} = {}) {
     <section id={id} tabIndex="-1" className="v-band v-process-band page-section">
       <div className="v-container v-process-header">
         <div>
-          <span className="v-mono-eyebrow v-mono-eyebrow-dark">(EXPERIENCE)</span>
+          <span className="v-mono-eyebrow v-mono-eyebrow-dark">(EXPERIENCE · 01 TO {String(experience.length).padStart(2, '0')})</span>
           <h2 className="v-section-h2 v-section-h2-dark">Career journey</h2>
         </div>
         <p className="v-body-dark-muted v-process-sub">
-          Hands-on roles across front-end internships, operational administration, and daily customer service.
+          Hands-on roles across front-end internships, freelance digital services, office administration, and daily customer service.
         </p>
       </div>
 
@@ -634,6 +638,32 @@ export function VayroProcessBand({id = 'experience'} = {}) {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Featured People & Culture Practice Case Study from latest CV */}
+      <div className="v-container v-practice-wrap">
+        <div className="v-practice-card">
+          <div className="v-practice-head">
+            <div>
+              <span className="v-mono-tag-dark">(FEATURED PRACTICE PROJECT · {featuredPractice.date})</span>
+              <h3 className="v-practice-title">{featuredPractice.title}</h3>
+              <p className="v-practice-sub">{featuredPractice.subtitle}</p>
+            </div>
+            <div className="v-practice-metrics">
+              {featuredPractice.metrics.map(([num, label]) => (
+                <div key={label} className="v-practice-metric">
+                  <strong className="tabular-nums">{num}</strong>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <ul className="v-process-points v-practice-points">
+            {featuredPractice.points.map(point => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
@@ -710,7 +740,7 @@ export function VayroBentoBand() {
           <div className="v-bento-card v-bento-white">
             <div className="v-bento-metric-top">
               <span className="v-bento-big-num v-bento-big-num-dark tabular-nums">{tools.length}</span>
-              <span className="v-bento-metric-label v-bento-metric-label-light">Daily Tools &amp; {skills.length} Core Skills</span>
+              <span className="v-bento-metric-label v-bento-metric-label-light">Daily Tools &amp; Core Skills</span>
             </div>
             <ul className="v-bento-tool-list">
               {tools.map(([title, , icon]) => (
@@ -787,14 +817,14 @@ export function VayroCredentialsCarousel() {
             const [issuer, year] = detail.split(' · ');
             return (
               <article key={title} className="v-cred-col">
-                <p className="v-cred-org-mark">{(issuer || 'CERTIFIED').toUpperCase()}</p>
+                <p className="v-cred-org-mark">CERTIFIED {year ? '· ' + year : ''}</p>
                 <div className="v-cred-body">
                   <span className="v-cred-quote-mark" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                   <h3>{title}</h3>
                 </div>
                 <div className="v-cred-author">
                   <strong>{issuer || detail}</strong>
-                  <span>{year ? 'Issued ' + year : 'Verified credential'}</span>
+                  <span>{year ? 'Completed ' + year : 'Verified credential'}</span>
                 </div>
               </article>
             );
@@ -838,6 +868,8 @@ export function VayroContactCta({id = 'contact'} = {}) {
                 Tell me about your team, hospitality operations, or web application. I reply promptly with clear next steps.
               </p>
               <div className="v-cta-quick-links">
+                <a href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp ↗</a>
+                <span aria-hidden="true">·</span>
                 <a href={'tel:' + contact.tel}>{contact.phone}</a>
                 <span aria-hidden="true">·</span>
                 <a href={contact.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
@@ -857,6 +889,31 @@ export function VayroContactCta({id = 'contact'} = {}) {
         </div>
       </section>
     </div>
+  );
+}
+
+export function CopyEmailButton({email}) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard?.writeText(email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable; mailto link remains directly beside this button.
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      className={'v-copy-pill' + (copied ? ' is-copied' : '')}
+      onClick={handleCopy}
+      aria-label={copied ? 'Email copied to clipboard' : 'Copy email address ' + email}
+    >
+      <span aria-live="polite">{copied ? 'Copied ✓' : 'Copy'}</span>
+    </button>
   );
 }
 

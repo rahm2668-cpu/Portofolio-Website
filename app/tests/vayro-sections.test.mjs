@@ -45,6 +45,7 @@ test('Vayro-inspired Section 2 through Footer render authentic Rah Ma Wan conten
       React.createElement(sections.VayroBentoBand),
       React.createElement(sections.VayroCredentialsCarousel),
       React.createElement(sections.VayroContactCta, {id: 'contact'}),
+      React.createElement(sections.CopyEmailButton, {email: 'halo@itshans.dev'}),
       React.createElement(sections.LiveWibClock),
     ),
   );
@@ -59,6 +60,9 @@ test('Vayro-inspired Section 2 through Footer render authentic Rah Ma Wan conten
   assert.match(html, /Administration &amp; Data/);
   assert.match(html, /Career journey/);
   assert.match(html, /Codealpha/);
+  assert.match(html, /Self-Employed Digital Services/);
+  assert.match(html, /Hotel People &amp; Culture Operations Simulation/);
+  assert.match(html, /GajiHub/);
   assert.match(html, /STEP 001/);
   assert.match(html, /UNIVERSITAS GARUT/);
   assert.match(html, /Academic Achievement Scholarship \(PPA\)/);
@@ -67,6 +71,8 @@ test('Vayro-inspired Section 2 through Footer render authentic Rah Ma Wan conten
   assert.doesNotMatch(html, /Good questions/);
   assert.match(html, /Have a role or project/);
   assert.match(html, /halo@itshans\.dev/);
+  assert.match(html, /https:\/\/wa\.me\/6287843110141/);
+  assert.match(html, /Copy/);
   assert.match(html, /\+62 878-4311-0141/);
   assert.match(html, /https:\/\/www\.linkedin\.com\/in\/rahmawan-9a3395215\//);
   assert.match(html, /• \d{2}:\d{2}/);

@@ -9,7 +9,7 @@ test('social metadata is present in raw HTML for every public route',()=>{
   for(const [route,page] of Object.entries(pages)){
     const html=renderPageHtml(template,{pathname:route});
     assert.ok(html.includes(page.title.replaceAll('&','&amp;')));
-    assert.ok(html.includes('property="og:url" content="https://portofolio-website-sigma-liart.vercel.app'+(route==='/'?'/':route)+'"'));
+    assert.ok(html.includes('property="og:url" content="https://www.itshans.dev'+(route==='/'?'/':route)+'"'));
     assert.match(html,/og:image" content="https:\/\/.+\.jpg/);
     assert.match(html,/twitter:card" content="summary_large_image/);
     assert.doesNotMatch(html,/googletagmanager\.com/);

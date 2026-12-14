@@ -172,8 +172,8 @@
     transition: color .2s ease;
   }
   .header-nav a:hover,
-  .header-nav a:is(:target-current, .target-current) { color: var(--text-primary); }
-  .header-nav a:is(:target-current, .target-current)::after {
+  .header-nav a.target-current { color: var(--text-primary); }
+  .header-nav a.target-current::after {
     content: '';
     position: absolute;
     left: 0;
@@ -309,9 +309,11 @@
   }
   .hero-visual {
     position: relative;
+    z-index: 5;
     width: 100%;
     display: flex;
     justify-content: center;
+    pointer-events: none;
   }
   .hero-right {
     position: relative;
@@ -732,9 +734,9 @@
   .certificates { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .certificates h3, .certificates h4 { font-size: 15.5px; font-weight: 650; line-height: 1.6; color: var(--text-primary); margin: 0 0 8px; }
   .certificates p { font-size: 13px; color: var(--text-muted); line-height: 1.65; margin: 0; }
-  :root[data-theme=dark] .tool img,
-  :root[data-theme=dark] .development-skills img,
-  :root[data-theme=dark] .tech-stack img { filter: invert(1); }
+  :root[data-theme=dark] .tool img:not([src*="javascript.svg"]),
+  :root[data-theme=dark] .development-skills img:not([src*="javascript.svg"]),
+  :root[data-theme=dark] .tech-stack img:not([src*="javascript.svg"]) { filter: invert(1); }
 
   /* Contact */
   .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }

@@ -1,29 +1,52 @@
-export const profile = 'Management graduate pairing administration, document management, and data processing with full-stack web development for hospitality, HR, and event workflows.';
+export const profile = 'Management graduate pairing office administration, Microsoft Excel data tracking, and hotel People & Culture HRIS practice with full-stack web development.';
 export const professionalTitle = 'Administration | AI-Native Full Stack Developer';
 // Keep the complete LinkedIn URL confirmed by Rahmawan; the CV uses an abbreviated link.
-export const contact = {email:'halo@itshans.dev',phone:'+62 878-4311-0141',tel:'+6287843110141',linkedin:'https://www.linkedin.com/in/rahmawan-9a3395215/'};
+export const contact = {email:'halo@itshans.dev',phone:'+62 878-4311-0141',tel:'+6287843110141',whatsapp:'https://wa.me/6287843110141',linkedin:'https://www.linkedin.com/in/rahmawan-9a3395215/'};
+export const featuredPractice = {
+ title:'Hotel People & Culture Operations Simulation',
+ subtitle:'GajiHub Free-Trial Sandbox & Excel · Self-Initiated 4-Star Hotel Case Study',
+ date:'2026',
+ metrics:[
+  ['160','Fictional hotel records · 8 depts · 4 shifts'],
+  ['1,600','Multi-shift attendance logs imported'],
+  ['8-Sheet','Linked Excel workbook (SUMIFS, COUNTIFS, IF)'],
+ ],
+ points:[
+  'Configured a practice hotel HRIS setup in GajiHub (free-trial sandbox) with 160 fictional hotel records (150 workers and 10 trainees) across 8 departments and 4 shifts, importing 1,600 multi-shift attendance logs, 68 annual leave balances, 4 draft vacancies, and 4 monthly engagement events.',
+  'Practiced monthly payroll preparation for 82 permanent and contract staff (checked against the 2026 Bandung UMK floor) alongside a separate payout tracker for 78 daily workers, casuals, and trainees across 1,107 shift-days with 1.5x overtime calculation.',
+  'Built an 8-sheet Excel workbook using linked formulas (SUMIFS, COUNTIFS, IF) covering 3,904 monthly canteen meal counts, onboarding and exit checklists (3-day Paklaring target), training logs, 10-trainee evaluations, and basic BPJS, PPh 21 TER, and PP 35/2021 reference tracking.',
+ ],
+};
 export const experience = [
- {company:'Codealpha',role:'Front End Developer Internship',date:'2026',points:['Completed assigned tasks according to instructions and deadlines.','Used work documentation and reported task progress as required.','Developed discipline, time management, and teamwork skills.']},
- {company:'Core Initiative × Rakamin Academy',role:'Project-Based Virtual Intern · Front End Developer',date:'2025',location:'Depok',points:['Participated in a project-based internship program with a structured work system.','Worked in a team to complete assigned tasks according to instructions and deadlines.','Used work documentation and reported task progress as required.','Developed discipline, time management, and teamwork skills.']},
- {company:'CV. Martiel Cahaya Perkasa',role:'Administration Staff',date:'2021–2022',location:'Bandung',points:['Managed administrative documents and drafted reports accurately.','Performed data input, updates, and processing using Microsoft Excel.','Managed document archiving systematically so it was easily accessible when needed.','Coordinated with internal teams to support smooth operational administration processes.','Ensured the completeness and accuracy of administrative data before processing.']},
- {company:'Grab',role:'Part-Time Driver',date:'2019–2020',points:['Provided direct service to customers in daily operations.','Maintained polite behavior and a responsible attitude while working.','Worked with targets and managed working time independently.']}
+ {company:'Codealpha',role:'Front End Developer Internship',date:'2026',location:'Remote',points:['Built responsive web pages from given design briefs and checked layouts across desktop and mobile screens.','Documented weekly task progress and refined UI components based on reviewer feedback before each deadline.']},
+ {company:'Core Initiative × Rakamin Academy',role:'Project-Based Virtual Intern · Front End Developer',date:'2025',location:'Depok',points:['Completed assigned front-end tasks using structured page layouts and reusable components within project timelines.','Worked with team reviewers to fix layout issues and submit clear task documentation at each checkpoint.']},
+ {company:'Self-Employed Digital Services',role:'Web & Digital Invitations',date:'2022–2025',location:'Freelance, Garut',points:['Created custom websites and digital wedding invitations for local clients based on their briefs and event dates.','Handled client inquiries, revision requests, order schedules, and payment records independently using spreadsheets.']},
+ {company:'CV. Martiel Cahaya Perkasa',role:'Administration Staff',date:'2021–2022',location:'Bandung',points:['Handled daily data entry, updates, and checking in Microsoft Excel so operational records stayed accurate and up to date.','Organized physical and digital document files into a clear archive system for fast lookup during internal checks.','Drafted routine administrative letters and periodic reports to support follow-up by supervisors.','Followed up on administrative forms with internal teams to keep daily office workflows on schedule.']},
+ {company:'Grab',role:'Part-Time Driver',date:'2019–2020',points:['Completed daily passenger trips across local routes with clear communication and reliable arrival times.','Managed daily driving schedules and trip targets independently while balancing university coursework.']}
 ];
 export const organizations = [
- {company:'BEM Sport and Art Competition Vol. 2',role:'Public Relations',date:'2019',points:['Assisted in delivering event information to participants and related parties.','Handled participant inquiries regarding event procedures.','Supported communication coordination between the committee and external parties.','Contributed to the smooth execution of the event.']},
- {company:'Badan Eksekutif Mahasiswa · Universitas Garut',role:'Ministry of External Relations',date:'2019–2020',points:['Assisted in managing organizational relations with internal and external parties.','Supported coordination activities between student organizations.','Assisted with administrative and organizational tasks.']}
+ {company:'Badan Eksekutif Mahasiswa (BEM) · Universitas Garut',role:'Ministry of External Relations',date:'2019–2020',points:['Handled correspondence and routine coordination between campus student groups and external partners.','Helped prepare event letters, attendance lists, and basic administrative files for organization activities.']},
+ {company:'BEM Sport and Art Competition Vol. 2',role:'Public Relations Committee',date:'2019',points:['Shared registration guidelines and schedule updates with participants and external contacts.','Answered participant questions politely and passed schedule changes across event committees.']}
 ];
-export const skills=['Microsoft Excel','Microsoft Word','Data Processing','Administrative Support','Document Management','Communication','Teamwork','Time Management','Attention to Detail','Problem Solving'];
+export const skills=['Document Archiving','Employee Records','Attendance & Leave','Onboarding Checklists','GajiHub HRIS Practice','Excel (SUMIFS / Pivot)','Team Coordination','Attention to Detail','Problem Solving','EN / ID Bilingual'];
 export const tools = [
- ['Microsoft Excel','Data input, updates, and processing','excel'],
- ['Microsoft Word','Administrative documents and reports','word'],
- ['Visual Studio Code','Code editing and web development','vscode'],
+ ['Microsoft Excel','SUMIFS, COUNTIFS, Pivot Table & data tracking','excel'],
+ ['Microsoft Word','Administrative letters, checklists, and reports','word'],
+ ['Visual Studio Code','Front-end & full-stack web development','vscode'],
  ['WordPress','Website content management','wordpress'],
 ];
 export const webSkills = [
  ['HTML','html5'],['CSS','css3'],['JavaScript','javascript'],['Git','git'],['React','react'],
  ['Next.js','nextjs'],['Tailwind CSS','tailwindcss'],['Vue.js','vuedotjs'],['Framer Motion','framer'],['TypeScript','typescript'],
 ];
-export const certificates=[['Marketing','BNSP · 2021'],['PTESOL','The Language Center, Indonesia University of Education · 2021'],['Core Initiative Frontend Project Based Internship Program','Core Initiative · 2026'],['React Web Developer Expert','Dicoding · 2025'],['Financial Literacy','Dicoding · 2025'],['EF SET English Certificate','B2 Upper Intermediate · 2025']];
+export const certificates=[
+ ['Core Initiative Frontend Project Based Internship Program','Core Initiative · 2025'],
+ ['EF SET English Certificate (B2 Upper Intermediate)','EF Standard English Test · 2025'],
+ ['React Web Developer Expert','Dicoding Indonesia · 2025'],
+ ['Financial Literacy','Dicoding Indonesia · 2025'],
+ ['PTESOL (Proficiency Test of English)','Language Center, UPI · 2021'],
+ ['Marketing Competency Certification','BNSP · 2021'],
+];
 export const projects=[
  {id:'majuplus',title:'MAJU+ - Human Resource Management System',category:'Human resources / Hospitality',url:'https://hris-majuplus.vercel.app/login',status:'In development',description:'A human resource management application being developed for hospitality teams. MAJU+ aims to bring employee records, work schedules, attendance, and employee self-service into one role-based workspace. The application is still in development; the features below describe its planned scope, not a completed release.',technologies:[['nextjs','Next.js'],['react','React']],featuresHeading:'Planned feature scope',features:['Employee records, career history & onboarding','Shift scheduling, attendance & leave management','Mobile clock-in with GPS & selfie verification','Employee self-service & approval workflows','Payroll, payslips, PPh 21 & BPJS support','Medical reimbursements & employee loans','Recruitment & applicant tracking','Job competencies, training & performance reviews','HR dashboards, analytics & reporting','SOP compliance & certification tracking'],accessNote:'Public sign-in page captured on 19 November 2026. Authenticated workflows have not been verified; planned features and integrations remain subject to development.',slides:[['majuplus-login.jpg','Public sign-in page - hospitality team workspace'],['majuplus-logo.png','MAJU+ - original project logo supplied by the owner']]},
  {id:'sapatamu',imageAspectRatio:'1526 / 635',title:'SapaTamu - Digital Guestbook',category:'Event management · Digital guestbook',url:'https://sapatamu-eight.vercel.app/',description:'An event reception workspace that brings guest lists, invitations, RSVP, QR check-in, and seating plans together. Organizers can monitor attendance from a shared dashboard, manage guest categories and groups, and coordinate tables, meals, souvenirs, gifts, and guest wishes. A public demo lets visitors explore the reception workflow using fictional event data.',technologies:[['nextjs','Next.js'],['react','React']],features:['Attendance dashboard & arrival charts','Guest search, categories & groups','Invitations & RSVP management','QR check-in & walk-in reception','Interactive table & seating plan','Meal, souvenir & gift tracking','Photo gallery & guest wishes','Reports & Excel export controls'],accessNote:'Screenshots captured from the public demo on 27 October 2026. All event and guest information shown is sample data.',slides:[['sapatamu-dashboard.png','Dashboard · event overview and reception workspace'],['sapatamu-guests.png','Guest list · categories, attendance, and table assignments'],['sapatamu-checkin.png','Check-in · QR reception and walk-in guests'],['sapatamu-tables.png','Seating plan · table capacity and guest allocation']]},

@@ -9,6 +9,7 @@ import {RollingText} from './components/ui/rolling-text';
 const QuickAccess=lazy(()=>import('./QuickAccess').then(mod=>({default:mod.QuickAccess})));
 const Gallery=lazy(()=>import('./ProjectGallery').then(mod=>({default:mod.Gallery})));
 import {
+  CopyEmailButton,
   LiveWibClock,
   VayroAboutBand,
   VayroBentoBand,
@@ -131,14 +132,17 @@ function Footer(){
    <div className="v-footer-top">
     <div className="v-footer-hello">
      <span className="v-mono-eyebrow">(SAY HELLO)</span>
-     <a className="v-footer-email" href={'mailto:'+contact.email}>
-      <span>{contact.email}</span>
-      <span className="v-footer-email-arrow" aria-hidden="true">→</span>
-     </a>
+     <div className="v-footer-email-row">
+      <a className="v-footer-email" href={'mailto:'+contact.email}>
+       <span>{contact.email}</span>
+       <span className="v-footer-email-arrow" aria-hidden="true">→</span>
+      </a>
+      <CopyEmailButton email={contact.email}/>
+     </div>
     </div>
     <div className="v-footer-clocks">
      <div className="v-clock-block">
-      <span className="v-mono-eyebrow">BANDUNG (WIB)</span>
+      <span className="v-mono-eyebrow">GARUT (WIB)</span>
       <LiveWibClock/>
      </div>
      <div className="v-clock-block">
@@ -157,6 +161,7 @@ function Footer(){
    <div className="copyright">
     <span>© {new Date().getFullYear()} ItsHansDev · Rah Ma Wan</span>
     <div className="v-footer-socials">
+     <a href={contact.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
      <a href={contact.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
      <a href="https://github.com/rahm2668-cpu" target="_blank" rel="noreferrer">GitHub</a>
      <a href={'mailto:'+contact.email}>Email</a>
@@ -283,33 +288,33 @@ export function App(){
   }
  },[]);
 
- // Sync active section for scrollspy and screen-reader aria-current across all browsers
+ // Single source of truth for active section highlight so exactly ONE nav item is ever underlined
  useEffect(()=>{
   const ids=['about','work','skills','experience','contact'];
-  const supportsNative=typeof CSS!=='undefined'&&CSS.supports?.('scroll-target-group: auto');
-  if(supportsNative){
-   const syncFromNative=()=>{
-    const current=document.querySelector('.header-nav a:target-current');
-    const href=current?.getAttribute('href');
-    if(href?.startsWith('#'))setActiveSection(href.slice(1));
-   };
-   syncFromNative();
-   document.addEventListener('scrollend',syncFromNative);
-   window.addEventListener('hashchange',syncFromNative);
-   return()=>{
-    document.removeEventListener('scrollend',syncFromNative);
-    window.removeEventListener('hashchange',syncFromNative);
-   };
-  }
-  if(typeof IntersectionObserver==='undefined')return;
-  const sections=ids.map(id=>document.getElementById(id)).filter(Boolean);
-  const observer=new IntersectionObserver(entries=>{
-   entries.forEach(entry=>{
-    if(entry.isIntersecting)setActiveSection(entry.target.id);
-   });
-  },{rootMargin:'-35% 0px -55% 0px',threshold:0});
-  sections.forEach(section=>observer.observe(section));
-  return()=>observer.disconnect();
+  let rafId=0;
+  const syncActive=()=>{
+   rafId=0;
+   const triggerLine=Math.min(220,(window.innerHeight||900)*0.3);
+   let current='about';
+   for(const id of ids){
+    const el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<=triggerLine)current=id;
+   }
+   const atBottom=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-40;
+   if(atBottom)current='contact';
+   setActiveSection(prev=>(prev===current?prev:current));
+  };
+  const onScroll=()=>{if(!rafId)rafId=window.requestAnimationFrame(syncActive)};
+  syncActive();
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll,{passive:true});
+  window.addEventListener('hashchange',syncActive);
+  return()=>{
+   if(rafId)window.cancelAnimationFrame(rafId);
+   window.removeEventListener('scroll',onScroll);
+   window.removeEventListener('resize',onScroll);
+   window.removeEventListener('hashchange',syncActive);
+  };
  },[]);
 
  useEffect(()=>{

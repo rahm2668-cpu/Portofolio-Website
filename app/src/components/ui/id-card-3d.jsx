@@ -91,7 +91,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
   const [dragged, setDragged] = useState(false);
   const [hovered, setHovered] = useState(false);
 
-  const {camera, gl} = useThree();
+  const {camera} = useThree();
 
   // Procedural textures & pierced 3D card geometries
   const assets = useMemo(() => {
@@ -289,6 +289,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
     if (!dragged) return;
     const finishDrag = () => {
       const body = card.current;
+      if (draggingRef) draggingRef.current = false;
       setDragged(false);
       if (!body) return;
 
@@ -480,10 +481,12 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
   });
 
   const handlePointerDown = e => {
+    // Let native hero links & buttons win if they sit beneath the pointer
+    if (e.nativeEvent?.target?.closest?.('a, button, input, select, textarea')) return;
     e.stopPropagation();
     const body = card.current;
     if (!body) return;
-    gl.domElement.setPointerCapture?.(e.pointerId);
+    if (draggingRef) draggingRef.current = true;
     const pos = body.translation();
     scratch.dragOffset.set(e.point.x - pos.x, e.point.y - pos.y, 0);
     scratch.dragStartWorld.set(pos.x, pos.y, pos.z);
@@ -636,6 +639,34 @@ export default function IdCard3D({onReady, onUnavailable, controllerRef}) {
   const draggingRef = useRef(false);
   const [cursorState, setCursorState] = useState('default');
   const [inView, setInView] = useState(true);
+  const [eventTarget, setEventTarget] = useState(() => (typeof document !== 'undefined' ? document.body : undefined));
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') setEventTarget(document.body);
+  }, []);
+
+  // Sync grab/grabbing cursor and block accidental text selection while pulling the card across the hero
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    if (cursorState === 'grabbing') {
+      document.body.style.cursor = 'grabbing';
+      document.body.style.userSelect = 'none';
+      document.body.style.webkitUserSelect = 'none';
+    } else if (cursorState === 'grab') {
+      document.body.style.cursor = 'grab';
+      document.body.style.userSelect = '';
+      document.body.style.webkitUserSelect = '';
+    } else {
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      document.body.style.webkitUserSelect = '';
+    }
+    return () => {
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      document.body.style.webkitUserSelect = '';
+    };
+  }, [cursorState]);
 
   // Pause 3D WebGL frameloop automatically when scrolled below Hero to keep scrolling silky-smooth
   useEffect(() => {
@@ -651,21 +682,21 @@ export default function IdCard3D({onReady, onUnavailable, controllerRef}) {
 
   // Mobile scroll ergonomics: block vertical scroll ONLY while actively grabbing/dragging the 3D card
   useEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
     const onTouchMove = event => {
       if (draggingRef.current) event.preventDefault();
     };
-    el.addEventListener('touchmove', onTouchMove, {passive: false});
-    return () => el.removeEventListener('touchmove', onTouchMove);
+    window.addEventListener('touchmove', onTouchMove, {passive: false});
+    return () => window.removeEventListener('touchmove', onTouchMove);
   }, []);
 
   return (
     <div ref={wrapRef} className={'id-canvas-layer is-' + cursorState}>
       <Canvas
         className="id-webgl-canvas"
+        eventSource={eventTarget}
+        eventPrefix="client"
         frameloop={inView ? 'always' : 'demand'}
-        camera={{position: [0, 0.02, 7.15], fov: 34}}
+        camera={{position: [0, 0.02, 7.55], fov: 34}}
         dpr={[1, 1.5]}
         gl={{alpha: true, antialias: true, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping}}
         onCreated={({gl}) => {
