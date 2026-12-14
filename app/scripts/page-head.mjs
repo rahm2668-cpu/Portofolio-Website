@@ -22,7 +22,7 @@ export function renderPageHtml(html,{pathname='/',production=false,gtmId=site.gt
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Rahmawan — front-end developer and personal portfolio" />
+    <meta property="og:image:alt" content="ItsHansDev — Rah Ma Wan (Hans) portfolio" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escape(page.title)}" />
     <meta name="twitter:description" content="${escape(page.description)}" />
