@@ -13,13 +13,14 @@ function buildVisitorsEndpoint(optOut) {
   const params = new URLSearchParams();
   try {
     const current = new URL(window.location.href);
-    const rawRef = current.searchParams.get('ref') || current.searchParams.get('from') || current.searchParams.get('utm_source');
+    const rawRef = current.searchParams.get('ref') || current.searchParams.get('v') || current.searchParams.get('from') || current.searchParams.get('utm_source');
     const cleanRef = rawRef ? rawRef.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40) : '';
     if (cleanRef) {
       params.set('ref', cleanRef);
       // Clean tracking parameter quietly from the address bar after capturing
       if (typeof window.history?.replaceState === 'function') {
         current.searchParams.delete('ref');
+        current.searchParams.delete('v');
         current.searchParams.delete('from');
         current.searchParams.delete('utm_source');
         window.history.replaceState(null, '', current.pathname + (current.search || '') + (current.hash || ''));

@@ -1,6 +1,30 @@
 import {createHash, randomBytes} from 'node:crypto';
 
 const KNOWN_SOURCES = {
+  // Discreet short codes (e.g. ?v=nvb or ?ref=nvb) so application URLs stay clean & neutral
+  nvb: 'Novotel Bandung (Accor)',
+  plb: 'Pullman Bandung Grand Central (Accor)',
+  mcb: 'Mercure Bandung (Accor)',
+  ibb: 'ibis Bandung (Accor)',
+  acc: 'Accor Hotels',
+  icb: 'InterContinental Bandung Dago Pakar (IHG)',
+  cpb: 'Crowne Plaza Bandung (IHG)',
+  hie: 'Holiday Inn / Express (IHG)',
+  hbt: 'Hilton Bandung',
+  shb: 'Sheraton Bandung (Marriott)',
+  cyb: 'Courtyard by Marriott Bandung',
+  fpt: 'Four Points by Sheraton Bandung (Marriott)',
+  jwm: 'JW Marriott',
+  pdb: 'Padma Hotel Bandung',
+  ghu: 'GH Universal Hotel Bandung',
+  tlb: 'The Trans Luxury Hotel Bandung',
+  pph: 'The Papandayan Hotel Bandung',
+  vlb: 'Volume Hotel Bandung',
+  hya: 'Hyatt Hotels',
+  arc: 'Archipelago International',
+  snt: 'Santika Indonesia',
+  swb: 'Swiss-Belhotel',
+  // Full hospitality group & job portal keys
   accor: 'Accor Hotels',
   ihg: 'IHG Hotels & Resorts',
   marriott: 'Marriott International',

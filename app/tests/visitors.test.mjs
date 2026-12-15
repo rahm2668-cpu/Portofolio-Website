@@ -316,4 +316,14 @@ test('sends private Telegram and Discord alerts for new hospitality/source visit
     headers: {origin, 'user-agent': 'Mozilla/5.0', cookie: 'portfolio_visit_excluded=1'},
   }));
   assert.equal(alerts.length, 2, 'Reloads and excluded owner visits must never spam notifications');
+
+  // Discreet short alias (?v=nvb -> ?ref=nvb) resolves to Novotel Bandung (Accor)
+  const shortRes = await handleVisitorsRequest(new Request(`${origin}/api/visitors?ref=nvb`, {
+    method: 'POST',
+    headers: {origin, 'user-agent': 'Mozilla/5.0', 'x-vercel-ip-country': 'ID', 'x-vercel-ip-city': 'Bandung'},
+  }));
+  assert.equal(shortRes.status, 200);
+  assert.equal(alerts.length, 4);
+  assert.match(alerts[2].body.text, /Novotel Bandung \(Accor\) \(\?ref=nvb\)/);
+  assert.match(alerts[2].body.text, /Bandung, Indonesia/);
 });
