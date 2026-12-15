@@ -8,13 +8,41 @@ const regions = new Intl.DisplayNames(['en'], {type: 'region'});
 export function visitTime(at) { return dateFormat.format(new Date(at)) + ' WIB'; }
 export function visitCountry(code) { return code ? regions.of(code) || 'Unknown' : 'Unknown'; }
 
+function buildVisitorsEndpoint(optOut) {
+  if (optOut || typeof window === 'undefined') return '/api/visitors';
+  const params = new URLSearchParams();
+  try {
+    const current = new URL(window.location.href);
+    const rawRef = current.searchParams.get('ref') || current.searchParams.get('from') || current.searchParams.get('utm_source');
+    const cleanRef = rawRef ? rawRef.trim().toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 40) : '';
+    if (cleanRef) {
+      params.set('ref', cleanRef);
+      // Clean tracking parameter quietly from the address bar after capturing
+      if (typeof window.history?.replaceState === 'function') {
+        current.searchParams.delete('ref');
+        current.searchParams.delete('from');
+        current.searchParams.delete('utm_source');
+        window.history.replaceState(null, '', current.pathname + (current.search || '') + (current.hash || ''));
+      }
+    }
+    if (typeof document !== 'undefined' && document.referrer) {
+      const refUrl = new URL(document.referrer);
+      if (refUrl.origin !== current.origin && refUrl.hostname) {
+        params.set('from_ref', refUrl.hostname.toLowerCase().replace(/^www\./, '').slice(0, 80));
+      }
+    }
+  } catch { /* ignore invalid URL/referrer */ }
+  const query = params.toString();
+  return query ? `/api/visitors?${query}` : '/api/visitors';
+}
+
 // Share the first request across Strict Mode effect replays; the server also deduplicates reloads.
 let activityRequest;
 export function loadVisitorActivity(retry = false) {
   if (retry) activityRequest = undefined;
   if (!activityRequest) {
     const optOut = navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true;
-    activityRequest = fetch('/api/visitors', {
+    activityRequest = fetch(buildVisitorsEndpoint(optOut), {
       method: optOut ? 'GET' : 'POST', credentials: 'same-origin', cache: 'no-store',
       headers: {Accept: 'application/json'}, signal: AbortSignal.timeout(8000),
     }).then(async response => {

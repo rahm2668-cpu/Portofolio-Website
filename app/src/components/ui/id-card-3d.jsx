@@ -4,6 +4,7 @@ import {Canvas, useFrame, useThree} from '@react-three/fiber';
 import {Environment, Lightformer} from '@react-three/drei';
 import {BallCollider, CuboidCollider, Physics, RigidBody, useRopeJoint, useSphericalJoint} from '@react-three/rapier';
 import {buildPiercedCardGeometries, createRibbonGeometry} from './id-card-meshes';
+import {createCardSoundEngine} from './id-card-sound';
 import {createBackCardTexture, createFrontCardTexture, createShadowTexture, createWovenLanyardTexture} from './id-card-textures';
 
 const ANCHOR = [0, 3.08, 0];
@@ -77,7 +78,7 @@ function SculptedClasp({metalMat, darkMetalMat, lanyardMat, slotY, yOffset}) {
   );
 }
 
-function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}) {
+function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef, soundEngine}) {
   const fixed = useRef(null);
   const j1 = useRef(null);
   const j2 = useRef(null);
@@ -254,6 +255,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
     j1Lerped: new THREE.Vector3(ANCHOR[0], ANCHOR[1] - ROPE_SEG_LEN, 0),
     j2Lerped: new THREE.Vector3(ANCHOR[0], ANCHOR[1] - ROPE_SEG_LEN * 2, 0),
     lerpInit: false,
+    peakFallSpeed: 0,
   }), [slotPivotY]);
 
   useEffect(() => {
@@ -272,17 +274,19 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
       spin() {
         const body = card.current;
         if (!body) return;
+        soundEngine?.unlock();
         wakeChain();
         const dir = scratch.spinDir;
         body.applyImpulse({x: dir * 1.4, y: 5.2, z: 0.45}, true);
         body.applyTorqueImpulse({x: -0.55, y: dir * 4.2, z: dir * 0.45}, true);
+        soundEngine?.playReleaseSnap(0.45, 0.72);
         scratch.spinDir *= -1;
       },
     };
     return () => {
       controllerRef.current = null;
     };
-  }, [controllerRef, scratch]);
+  }, [controllerRef, scratch, soundEngine]);
 
   // Global release guard (in case pointerup happens outside canvas)
   useEffect(() => {
@@ -309,6 +313,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
           const d = scratch.spinDir;
           card.current.applyImpulse({x: d * 0.7, y: 3.4, z: 0.2}, true);
           card.current.applyTorqueImpulse({x: -0.32, y: d * 3.5, z: d * 0.25}, true);
+          soundEngine?.playReleaseSnap(0.25, 0.58);
           scratch.spinDir *= -1;
           return;
         }
@@ -329,6 +334,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
           y: spinDir * spinTorque,
           z: Math.max(-0.9, Math.min(0.9, -dx * 0.35 + scratch.dragVel.x * 0.05)),
         }, true);
+        soundEngine?.playReleaseSnap(Math.min(1, stretch / 1.45), Math.min(1, spinTorque / 6.4));
         scratch.spinDir = -spinDir;
       });
     };
@@ -339,7 +345,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
       window.removeEventListener('pointerup', finishDrag);
       window.removeEventListener('pointercancel', finishDrag);
     };
-  }, [dragged, scratch, slotPivotY]);
+  }, [dragged, scratch, slotPivotY, soundEngine]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 1 / 30);
@@ -382,6 +388,13 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
 
       const moved = Math.hypot(targetX - scratch.dragStartWorld.x, targetY - scratch.dragStartWorld.y);
       if (moved > scratch.dragMaxDist) scratch.dragMaxDist = moved;
+
+      // Subtle woven-lanyard stretch & drag friction audio
+      const stretchRatio = Math.max(0, Math.min(1, (dist - restDist) / maxStretch));
+      const dragSpeed = Math.hypot(scratch.dragVel.x, scratch.dragVel.y);
+      soundEngine?.updatePullTension(stretchRatio, dragSpeed);
+      soundEngine?.updateSpinWhoosh(0, 0, 0);
+      scratch.peakFallSpeed = 0;
     } else {
       // 2. Silky, whisper-soft cursor breeze (never bounces vertically or jerks when mouse passes over!)
       const rot = card.current.rotation();
@@ -389,6 +402,19 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
       const lin = card.current.linvel();
       scratch.quat.set(rot.x, rot.y, rot.z, rot.w);
       scratch.forward.set(0, 0, 1).applyQuaternion(scratch.quat);
+
+      // Peak-fall inflection detector: catches smooth damped Rapier lanyard drops & rebounds reliably
+      if (lin.y < -0.35) {
+        scratch.peakFallSpeed = Math.max(scratch.peakFallSpeed, -lin.y);
+      }
+      if (scratch.peakFallSpeed > 0.48 && lin.y > -scratch.peakFallSpeed * 0.56) {
+        soundEngine?.playDropBounce(Math.min(1, scratch.peakFallSpeed / 4.2));
+        scratch.peakFallSpeed = 0;
+      }
+
+      // Real-time aerodynamic spin & drop air-whoosh synced with Rapier velocity & card facing angle
+      soundEngine?.updatePullTension(0, 0);
+      soundEngine?.updateSpinWhoosh(Math.abs(ang.y), scratch.forward.x, Math.max(0, -lin.y));
 
       if (Math.abs(scratch.hoverNudgeX) > 0.002 || Math.abs(scratch.hoverNudgeY) > 0.002) {
         const cappedLinX = Math.abs(lin.x) < 0.75 ? scratch.hoverNudgeX * 0.65 * dt : 0;
@@ -419,6 +445,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
     const p2 = j2.current.translation();
     const cardPos = card.current.translation();
     const cardRot = card.current.rotation();
+    soundEngine?.updateSpatialPosition?.(cardPos.x, cardPos.y, cardPos.z);
     scratch.quat.set(cardRot.x, cardRot.y, cardRot.z, cardRot.w);
     scratch.dRingWorld.copy(scratch.dRingLocal).applyQuaternion(scratch.quat).add(cardPos);
 
@@ -487,6 +514,8 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
     const body = card.current;
     if (!body) return;
     if (draggingRef) draggingRef.current = true;
+    soundEngine?.unlock();
+    soundEngine?.playGrab();
     const pos = body.translation();
     scratch.dragOffset.set(e.point.x - pos.x, e.point.y - pos.y, 0);
     scratch.dragStartWorld.set(pos.x, pos.y, pos.z);
@@ -505,6 +534,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
       scratch.hoverNudgeX = Math.max(-1.2, Math.min(1.2, scratch.hoverNudgeX * 0.72 + dx * 0.45));
       scratch.hoverNudgeY = Math.max(-0.7, Math.min(0.7, scratch.hoverNudgeY * 0.72 + dy * 0.3));
       if (Math.abs(dx) > 0.04) wakeChain();
+      if (Math.abs(dx) > 0.08) soundEngine?.playNudge(Math.min(1, Math.abs(dx) * 1.25));
     }
     scratch.lastHoverX = e.clientX;
     scratch.lastHoverY = e.clientY;
@@ -634,12 +664,69 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef}
   );
 }
 
-export default function IdCard3D({onReady, onUnavailable, controllerRef}) {
+export default function IdCard3D({onReady, onUnavailable, controllerRef, soundEnabled = true}) {
   const wrapRef = useRef(null);
   const draggingRef = useRef(false);
   const [cursorState, setCursorState] = useState('default');
   const [inView, setInView] = useState(true);
   const [eventTarget, setEventTarget] = useState(() => (typeof document !== 'undefined' ? document.body : undefined));
+  const soundEngineRef = useRef(null);
+  const soundEnabledRef = useRef(soundEnabled);
+  soundEnabledRef.current = soundEnabled;
+
+  // StrictMode-safe stable proxy: delegates to the live soundEngineRef recreated across mount/remount cycles
+  const soundEngine = useMemo(() => ({
+    unlock: () => soundEngineRef.current?.unlock() ?? false,
+    setEnabled: v => soundEngineRef.current?.setEnabled(v),
+    isEnabled: () => soundEngineRef.current?.isEnabled() ?? soundEnabledRef.current,
+    updateSpatialPosition: (x, y, z) => soundEngineRef.current?.updateSpatialPosition?.(x, y, z),
+    playDropBounce: intensity => soundEngineRef.current?.playDropBounce(intensity),
+    playGrab: () => soundEngineRef.current?.playGrab(),
+    updatePullTension: (s, v) => soundEngineRef.current?.updatePullTension(s, v),
+    playReleaseSnap: (s, sp) => soundEngineRef.current?.playReleaseSnap(s, sp),
+    updateSpinWhoosh: (a, fx, fall) => soundEngineRef.current?.updateSpinWhoosh(a, fx, fall),
+    playNudge: sp => soundEngineRef.current?.playNudge(sp),
+    playToggleConfirmation: () => soundEngineRef.current?.playToggleConfirmation(),
+    silenceContinuous: () => soundEngineRef.current?.silenceContinuous(),
+  }), []);
+
+  // Create fresh sound engine on every mount (survives React.StrictMode simulated unmount/remount cleanly!)
+  useEffect(() => {
+    const engine = createCardSoundEngine();
+    engine.setEnabled(soundEnabledRef.current);
+    soundEngineRef.current = engine;
+    return () => {
+      engine.dispose();
+      if (soundEngineRef.current === engine) soundEngineRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    soundEngineRef.current?.setEnabled(soundEnabled);
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    if (!inView) soundEngineRef.current?.silenceContinuous();
+  }, [inView]);
+
+  // Passively unlock Web Audio on the first user gesture so hover nudges & bounces work cleanly
+  useEffect(() => {
+    const unlockOnce = () => {
+      if (soundEnabledRef.current) soundEngineRef.current?.unlock();
+    };
+    window.addEventListener('pointerdown', unlockOnce, {passive: true});
+    window.addEventListener('touchstart', unlockOnce, {passive: true});
+    window.addEventListener('mousedown', unlockOnce, {passive: true});
+    window.addEventListener('click', unlockOnce, {passive: true});
+    window.addEventListener('keydown', unlockOnce, {passive: true});
+    return () => {
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('touchstart', unlockOnce);
+      window.removeEventListener('mousedown', unlockOnce);
+      window.removeEventListener('click', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof document !== 'undefined') setEventTarget(document.body);
@@ -715,6 +802,7 @@ export default function IdCard3D({onReady, onUnavailable, controllerRef}) {
               controllerRef={controllerRef}
               onCursorChange={setCursorState}
               draggingRef={draggingRef}
+              soundEngine={soundEngine}
             />
           </Physics>
         </Suspense>

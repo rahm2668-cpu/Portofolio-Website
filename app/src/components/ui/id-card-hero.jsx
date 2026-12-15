@@ -13,12 +13,35 @@ function shouldUse3D() {
   }
 }
 
-export function IdCardHero() {
+export function IdCardHero({soundEnabled = true} = {}) {
   const stageRef = useRef(null);
   const controllerRef = useRef(null);
+  const fallbackSoundRef = useRef(null);
   // Decide 3D synchronously on client mount so the 2D card never flashes before the 3D drop entrance
   const [enable3D, setEnable3D] = useState(shouldUse3D);
   const [ready3D, setReady3D] = useState(false);
+
+  const getFallbackSound = useCallback(async () => {
+    if (fallbackSoundRef.current) return fallbackSoundRef.current;
+    try {
+      const mod = await import('./id-card-sound.js');
+      const engine = mod.createCardSoundEngine();
+      engine.setEnabled(soundEnabled);
+      fallbackSoundRef.current = engine;
+      return engine;
+    } catch {
+      return null;
+    }
+  }, [soundEnabled]);
+
+  useEffect(() => {
+    fallbackSoundRef.current?.setEnabled(soundEnabled);
+  }, [soundEnabled]);
+
+  useEffect(() => () => {
+    fallbackSoundRef.current?.dispose();
+    fallbackSoundRef.current = null;
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -51,6 +74,22 @@ export function IdCardHero() {
     const norm = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
     node.style.setProperty('--id-tilt', (norm * 2.2).toFixed(2) + 'deg');
     node.style.setProperty('--id-back-shift', (norm * -4).toFixed(2) + 'px');
+    if (soundEnabled && Math.abs(event.movementX || 0) > 4) {
+      fallbackSoundRef.current?.playNudge(Math.min(1, Math.abs(event.movementX) / 22));
+    }
+  };
+
+  const onPointerDown2D = () => {
+    if (enable3D || !soundEnabled) return;
+    getFallbackSound().then(engine => {
+      engine?.unlock();
+      engine?.playGrab();
+    });
+  };
+
+  const onPointerUp2D = () => {
+    if (enable3D || !soundEnabled) return;
+    fallbackSoundRef.current?.playReleaseSnap(0.4, 0.55);
   };
 
   const onPointerLeave = () => {
@@ -76,6 +115,8 @@ export function IdCardHero() {
       role={ready3D ? 'button' : undefined}
       aria-label={ready3D ? 'Interactive 3D ID card of Hans (Rah Ma Wan). Drag to pull and spin, or press Enter.' : undefined}
       onKeyDown={onKeyDown}
+      onPointerDown={onPointerDown2D}
+      onPointerUp={onPointerUp2D}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       onPointerCancel={onPointerLeave}
@@ -160,6 +201,7 @@ export function IdCardHero() {
             onReady={handleReady}
             onUnavailable={handleUnavailable}
             controllerRef={controllerRef}
+            soundEnabled={soundEnabled}
           />
         </Suspense>
       )}

@@ -5,6 +5,7 @@ import {Prose} from './Prose';
 import {VisitorActivity} from './VisitorActivity';
 import {IdCardHero} from './components/ui/id-card-hero';
 import {RollingText} from './components/ui/rolling-text';
+import {getSharedAudioBus} from './components/ui/audio-bus';
 
 const QuickAccess=lazy(()=>import('./QuickAccess').then(mod=>({default:mod.QuickAccess})));
 const Gallery=lazy(()=>import('./ProjectGallery').then(mod=>({default:mod.Gallery})));
@@ -38,7 +39,7 @@ const routeToSection={
 };
 
 function Header({activeSection}){
- const {dark,setDark,setQuick}=usePreferences();
+ const {dark,setDark,sound,setSound,setQuick}=usePreferences();
  const [scrolled,setScrolled]=useState(false);
  const [menuOpen,setMenuOpen]=useState(false);
  const menuRef=useRef(null),triggerRef=useRef(null);
@@ -85,6 +86,27 @@ function Header({activeSection}){
        : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8Z"/></svg>
       }
       <span className="theme-toggle-label"><RollingText>{dark?'Light':'Dark'}</RollingText></span>
+     </button>
+     <button
+      type="button"
+      className={'sound-toggle'+(sound?' is-sound-on':'')}
+      aria-label={sound?'Mute card sound effects':'Enable card sound effects'}
+      aria-pressed={sound}
+      title={sound?'Sound On (click to mute)':'Sound Muted (click to enable)'}
+      onClick={()=>{
+       const next=!sound;
+       setSound(next);
+       if(next){
+        const bus=getSharedAudioBus();
+        bus.unlock();
+        bus.playConfirmationChime();
+       }
+      }}
+     >
+      {sound
+       ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+       : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      }
      </button>
      <button
       type="button"
@@ -176,6 +198,7 @@ function Footer(){
 }
 
 function SinglePagePortfolio(){
+ const {sound,focus}=usePreferences();
  return <main id="main-content" className="home-main">
   {/* Section 1: Preserved 3-column desktop editorial hero & card-first mobile hero */}
   <div className="hero-shell">
@@ -187,7 +210,7 @@ function SinglePagePortfolio(){
      <p className="hero-subtitle" data-entrance="3">{professionalTitle}</p>
     </div>
     <div className="hero-visual">
-     <IdCardHero/>
+     <IdCardHero soundEnabled={sound&&!focus}/>
     </div>
     <div className="hero-right">
      <p className="hero-desc" data-entrance="4">{profile}</p>
@@ -272,6 +295,7 @@ export function App(){
  const [quick,setQuick]=useState(false);
  const [dark,setDark]=useState(()=>localStorage.getItem('rahmawan-editorial-theme')==='dark');
  const [focus,setFocus]=useState(()=>localStorage.getItem('rahmawan-focus')==='true');
+ const [sound,setSound]=useState(()=>localStorage.getItem('rahmawan-sound')!=='false');
  const [activeSection,setActiveSection]=useState('about');
  usePageMotion(focus);
 
@@ -324,6 +348,7 @@ export function App(){
  },[dark]);
 
  useEffect(()=>{localStorage.setItem('rahmawan-focus',String(focus))},[focus]);
+ useEffect(()=>{localStorage.setItem('rahmawan-sound',String(sound))},[sound]);
 
  useEffect(()=>{
   const key=e=>{
@@ -336,7 +361,7 @@ export function App(){
   return()=>document.removeEventListener('keydown',key);
  },[]);
 
- return <Preferences.Provider value={{dark,setDark,focus,setFocus,quick,setQuick}}>
+ return <Preferences.Provider value={{dark,setDark,focus,setFocus,sound,setSound,quick,setQuick}}>
   <div className={'portfolio-app font-portfolio antialiased'+(focus?' focus-mode':'')}>
    <a className="skip-link" href="#main-content">Skip to content</a>
    <Header activeSection={activeSection}/>

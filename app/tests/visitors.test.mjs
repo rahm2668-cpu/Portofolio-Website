@@ -250,3 +250,70 @@ test('D1 records atomically, deduplicates sessions, expires after 30 minutes and
   }
   assert.equal((await worker.fetch(req(), {...env, DB: {batch() {throw new Error('database secret');}, prepare(sql) {return sql;}}})).status, 503);
 });
+
+test('sends private Telegram and Discord alerts for new hospitality/source visits without exposing details publicly', async t => {
+  const alerts = [];
+  const env = process.env;
+  const vars = {
+    VISITOR_API_URL: 'https://test.workers.dev/visitors',
+    VISITOR_API_TOKEN: 'test-only',
+    VERCEL: '1',
+    TELEGRAM_BOT_TOKEN: 'tg-token-123',
+    TELEGRAM_CHAT_ID: '998877',
+    DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/123/abc',
+  };
+  const saved = Object.fromEntries(Object.keys(vars).map(k => [k, env[k]]));
+  Object.assign(env, vars);
+  t.after(() => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete env[k];
+      else env[k] = v;
+    }
+  });
+
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const href = typeof url === 'string' ? url : url.href;
+    if (href === 'https://test.workers.dev/visitors') {
+      return Response.json({total: 7, recent: [{visit: 7, country: 'ID', at}]});
+    }
+    alerts.push({href, body: JSON.parse(options.body)});
+    return Response.json({ok: true});
+  });
+
+  // Brand-new visit from Accor campaign + LinkedIn referrer
+  const freshReq = new Request(`${origin}/api/visitors?ref=accor&from_ref=linkedin.com`, {
+    method: 'POST',
+    headers: {
+      origin,
+      'user-agent': 'Mozilla/5.0',
+      'x-vercel-ip-country': 'ID',
+      'x-vercel-ip-city': 'Jakarta',
+    },
+  });
+  const res = await handleVisitorsRequest(freshReq);
+  assert.equal(res.status, 200);
+  const publicBody = await res.json();
+  // Public footer payload stays strictly anonymous
+  assert.deepEqual(publicBody, {total: 7, recent: [{visit: 7, country: 'ID', at}]});
+  assert.equal(alerts.length, 2, 'Should dispatch both Telegram and Discord alerts on fresh visit');
+  assert.match(alerts[0].href, /^https:\/\/api\.telegram\.org\/bottg-token-123\/sendMessage$/);
+  assert.equal(alerts[0].body.chat_id, '998877');
+  assert.match(alerts[0].body.text, /Accor Hotels \(\?ref=accor\)/);
+  assert.match(alerts[0].body.text, /linkedin\.com/);
+  assert.match(alerts[0].body.text, /Jakarta, Indonesia/);
+  assert.equal(alerts[1].href, 'https://discord.com/api/webhooks/123/abc');
+  assert.match(alerts[1].body.content, /Accor Hotels/);
+
+  // Reload with existing session cookie must NOT re-send notifications
+  const cookie = res.headers.get('set-cookie').split(';')[0];
+  await handleVisitorsRequest(new Request(`${origin}/api/visitors?ref=accor`, {
+    method: 'POST',
+    headers: {origin, 'user-agent': 'Mozilla/5.0', cookie},
+  }));
+  // Excluded owner browser must NOT send notifications
+  await handleVisitorsRequest(new Request(`${origin}/api/visitors?ref=ihg`, {
+    method: 'POST',
+    headers: {origin, 'user-agent': 'Mozilla/5.0', cookie: 'portfolio_visit_excluded=1'},
+  }));
+  assert.equal(alerts.length, 2, 'Reloads and excluded owner visits must never spam notifications');
+});

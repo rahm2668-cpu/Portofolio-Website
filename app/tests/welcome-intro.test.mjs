@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import test from 'node:test';
+import * as introSoundModule from '../src/components/ui/welcome-intro-sound.js';
+import * as audioBusModule from '../src/components/ui/audio-bus.js';
 
 const require = createRequire(new URL('../package.json', import.meta.url));
 const React = require('react');
@@ -12,7 +14,7 @@ const css = readFileSync(new URL('../src/components/ui/welcome-intro.css', impor
 const compiled = transformSync(source, {loader: 'jsx', format: 'cjs', jsx: 'automatic'}).code;
 
 function harness({seen = false, focus = false, reduced = false, blocked = false} = {}) {
-  let state, effect, cleanup;
+  let state, effects = [], cleanups = [];
   const refs = [];
   let refCursor = 0;
   const timers = new Map();
@@ -49,20 +51,50 @@ function harness({seen = false, focus = false, reduced = false, blocked = false}
       if (!refs[idx]) refs[idx] = {current: initial};
       return refs[idx];
     },
-    useEffect(fn) { effect = fn; },
+    useEffect(fn) { effects.push(fn); },
   };
   const mod = {exports: {}};
   new Function('require', 'module', 'exports', 'window', 'document', 'localStorage', 'sessionStorage', compiled)(
-    name => (name === 'react' ? mockReact : require(name)), mod, mod.exports, window, document, store, store,
+    name => (
+      name === 'react' ? mockReact
+        : name === './welcome-intro-sound' ? introSoundModule
+          : name === './audio-bus' ? audioBusModule
+            : require(name)
+    ),
+    mod, mod.exports, window, document, store, store,
   );
+  function findButton(node, label) {
+    if (!node || typeof node !== 'object') return null;
+    if (Array.isArray(node)) {
+      for (const child of node) {
+        const hit = findButton(child, label);
+        if (hit) return hit;
+      }
+      return null;
+    }
+    if (node.type === 'button' && JSON.stringify(node.props?.children || '').includes(label)) return node;
+    return findButton(node.props?.children, label);
+  }
   return {
     exports: mod.exports,
     render: () => {
       refCursor = 0;
+      effects = [];
       return mod.exports.WelcomeIntro({children: React.createElement('p', null, 'Portfolio content')});
     },
-    mount() { cleanup = effect?.(); },
-    unmount() { cleanup?.(); },
+    clickEnter: (tree, label = 'Enter Portfolio') => {
+      const btn = findButton(tree, label);
+      assert.ok(btn, 'Expected gate button: ' + label);
+      btn.props.onClick();
+    },
+    mount() {
+      cleanups.forEach(fn => fn?.());
+      cleanups = effects.map(fn => fn?.()).filter(Boolean);
+    },
+    unmount() {
+      cleanups.forEach(fn => fn?.());
+      cleanups = [];
+    },
     runAllTimers() {
       const list = [...timers.values()].sort((a, b) => a.ms - b.ms);
       timers.clear();
@@ -72,11 +104,25 @@ function harness({seen = false, focus = false, reduced = false, blocked = false}
   };
 }
 
-test('preloader renders 20 curved-stream portrait cards, no Skip button, reference split easing, and cleans up', () => {
+test('preloader shows Enter Portfolio gate, then renders 20 curved-stream portrait cards, no Skip button, reference split easing, and cleans up', () => {
   const h = harness();
   for (const photo of h.exports.PRELOADER_PHOTOS) {
     assert.ok(existsSync(new URL('../public' + photo, import.meta.url)), 'Missing preloader photo: ' + photo);
   }
+
+  // Stage 1: Editorial 1-click 4D Audio Gate
+  const gateTree = h.render();
+  const gateMarkup = renderToStaticMarkup(gateTree);
+  assert.match(gateMarkup, /Enter Portfolio/);
+  assert.match(gateMarkup, /Enter without sound/);
+  assert.match(gateMarkup, /ItsHansDev/);
+  assert.doesNotMatch(gateMarkup, /Skip intro/i);
+  assert.doesNotMatch(gateMarkup, /Portfolio content/);
+
+  // Clicking "Enter Portfolio" unlocks 4D audio and starts the curved 20-card preloader
+  h.clickEnter(gateTree, 'Enter Portfolio');
+  assert.equal(h.storage.get('rahmawan-sound'), 'true');
+
   const playingMarkup = renderToStaticMarkup(h.render());
   assert.match(playingMarkup, /Welcome/);
   assert.match(playingMarkup, /Portfolio/);
@@ -175,4 +221,46 @@ test('Escape and motion preference changes finish preloader even when storage is
     assert.equal(h.rafs.size, 0);
     assert.equal(h.document.body.style.overflow, 'auto');
   }
+});
+
+test('opening sound engine synthesizes tagline bloom, brand settle, curved card riffle, and curtain split safely', () => {
+  const counts = {osc: 0, src: 0, resumed: 0, closed: 0};
+  const makeParam = (initial = 0) => ({
+    value: initial,
+    setValueAtTime(v) { assert.ok(Number.isFinite(v)); this.value = v; },
+    linearRampToValueAtTime(v) { assert.ok(Number.isFinite(v)); this.value = v; },
+    exponentialRampToValueAtTime(v) { assert.ok(Number.isFinite(v) && v > 0); this.value = v; },
+    setTargetAtTime(v) { assert.ok(Number.isFinite(v)); this.value = v; },
+  });
+  class MockAudioContext {
+    constructor() { this.state = 'suspended'; this.currentTime = 0.5; this.sampleRate = 44100; this.destination = {}; }
+    resume() { this.state = 'running'; counts.resumed++; return Promise.resolve(); }
+    close() { this.state = 'closed'; counts.closed++; return Promise.resolve(); }
+    createBuffer(_, len, sr) { const d = new Float32Array(len); return {duration: len / sr, getChannelData: () => d}; }
+    createGain() { return {gain: makeParam(1), connect() {}}; }
+    createBiquadFilter() { return {type: 'lowpass', frequency: makeParam(1000), Q: makeParam(1), connect() {}}; }
+    createOscillator() { counts.osc++; return {type: 'sine', frequency: makeParam(440), connect() {}, start() {}, stop() {}}; }
+    createBufferSource() { counts.src++; return {buffer: null, loop: false, connect() {}, start() {}, stop() {}}; }
+  }
+
+  const sound = introSoundModule.createIntroSoundEngine({AudioContextCtor: MockAudioContext});
+  assert.equal(sound.unlock(), true);
+  assert.equal(counts.resumed, 1);
+
+  sound.playTaglineBloom();
+  sound.playBrandSettle();
+  sound.updateCascadeSweep(0.85, 0.25);
+  sound.playCardFlick(0.4, 0.7);
+  sound.playCurtainSplit();
+
+  assert.ok(counts.osc >= 7, 'Tagline, brand settle, and curtain split should synthesize harmonic oscillators');
+  assert.ok(counts.src >= 3, 'Cascade bed, card flick, and curtain slide should synthesize filtered noise bursts');
+
+  sound.setEnabled(false);
+  const beforeMuted = counts.osc;
+  sound.playCurtainSplit();
+  assert.equal(counts.osc, beforeMuted);
+
+  sound.dispose();
+  assert.equal(counts.closed, 1);
 });

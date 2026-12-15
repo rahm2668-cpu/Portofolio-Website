@@ -1,4 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {createIntroSoundEngine} from './welcome-intro-sound';
+import {getSharedAudioBus} from './audio-bus';
 
 export const PRELOADER_PHOTOS = [
   '/assets/profile/poses/pose-1-wave.png',
@@ -7,6 +9,17 @@ export const PRELOADER_PHOTOS = [
   '/assets/profile/poses/pose-4-welcome.png',
   '/assets/profile/poses/pose-5-thinking.png',
   '/assets/profile/poses/pose-6-namaste.png',
+];
+
+const ALL_PRELOAD_AUDIO = [
+  '/assets/audio/opening-bloom.wav?v=4d',
+  '/assets/audio/opening-brand.wav?v=4d',
+  '/assets/audio/opening-card-flick.wav?v=4d',
+  '/assets/audio/opening-curtain.wav?v=4d',
+  '/assets/audio/card-drop-catch.wav?v=4d',
+  '/assets/audio/card-grab.wav?v=4d',
+  '/assets/audio/card-release-snap.wav?v=4d',
+  '/assets/audio/card-nudge.wav?v=4d',
 ];
 
 const CARD_COUNT_PER_SIDE = 10;
@@ -112,18 +125,75 @@ function shouldShowIntro() {
   }
 }
 
+function isSoundEnabled() {
+  try {
+    return localStorage.getItem('rahmawan-sound') !== 'false';
+  } catch {
+    return true;
+  }
+}
+
 export function WelcomeIntro({children}) {
-  const [stage, setStage] = useState(() => (shouldShowIntro() ? 'playing' : 'done'));
+  // 'gate' (editorial Enter Portfolio 1-click audio unlock) -> 'playing' -> 'splitting' -> 'done'
+  const [stage, setStage] = useState(() => (shouldShowIntro() ? 'gate' : 'done'));
   const leftCardRefs = useRef([]);
   const rightCardRefs = useRef([]);
 
+  // Allow Quick Access ("Replay Opening") to jump straight into 'playing' with already-unlocked audio
   useEffect(() => {
-    if (stage === 'done') return;
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    const onReplay = () => {
+      try { sessionStorage.removeItem('rahmawan-intro-seen'); } catch { /* ignore */ }
+      setStage('playing');
+    };
+    window.addEventListener('rahmawan:replay-intro', onReplay);
+    return () => window.removeEventListener('rahmawan:replay-intro', onReplay);
+  }, []);
+
+  // Preload all 8 studio 4D WAVs quietly while waiting on the editorial entry gate
+  useEffect(() => {
+    if (stage !== 'gate') return;
+    const bus = getSharedAudioBus();
+    bus.preloadSamples(ALL_PRELOAD_AUDIO);
+
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onMotionChange = event => {
+      if (event.matches) {
+        try { sessionStorage.setItem('rahmawan-intro-seen', 'true'); } catch { /* ignore */ }
+        setStage('done');
+      }
+    };
+    const onKeyDown = event => {
+      if (event.key === 'Escape') {
+        try { sessionStorage.setItem('rahmawan-intro-seen', 'true'); } catch { /* ignore */ }
+        setStage('done');
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    motion.addEventListener('change', onMotionChange);
+
+    return () => {
+      document.body.style.overflow = overflow;
+      document.removeEventListener('keydown', onKeyDown);
+      motion.removeEventListener('change', onMotionChange);
+    };
+  }, [stage === 'gate']);
+
+  useEffect(() => {
+    if (stage !== 'playing' && stage !== 'splitting') return;
+
+    const sound = createIntroSoundEngine();
+    const wantSound = isSoundEnabled();
+    sound.setEnabled(wantSound);
+    sound.unlock();
 
     const markSeen = () => {
       try { sessionStorage.setItem('rahmawan-intro-seen', 'true'); } catch { /* Storage can be disabled. */ }
     };
     const finishNow = () => {
+      sound.dispose();
       markSeen();
       setStage('done');
     };
@@ -150,13 +220,37 @@ export function WelcomeIntro({children}) {
     const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
     const startTime = now();
     let rafId = 0;
+    let playedTagline = false;
+    let playedBrand = false;
+    let lastFlickStep = -1;
 
     const tick = () => {
       const elapsed = now() - startTime;
+      if (!playedTagline && elapsed >= 120) {
+        playedTagline = true;
+        sound.playTaglineBloom();
+      }
+      if (!playedBrand && elapsed >= 1620) {
+        playedBrand = true;
+        sound.playBrandSettle();
+      }
       if (elapsed >= CASCADE_START_MS) {
         const rawU = (elapsed - CASCADE_START_MS) / CASCADE_DURATION_MS;
-        const headS = HEAD_START_S + (HEAD_END_S - HEAD_START_S) * evalCascadeProgress(rawU);
+        const clampedU = Math.max(0, Math.min(1, rawU));
+        const headS = HEAD_START_S + (HEAD_END_S - HEAD_START_S) * evalCascadeProgress(clampedU);
         applyCardFrame(headS);
+
+        // Derivative of evalCascadeProgress gives smooth normalized sweep velocity (0.125 at slow-mid -> 1.0 at edges)
+        const centered = clampedU - 0.5;
+        const speedNorm = Math.min(1, (0.3 + 8.4 * centered * centered) / 2.4);
+        sound.updateCascadeSweep(rawU < 1 ? speedNorm : 0, clampedU);
+
+        const flickStep = Math.floor(headS);
+        if (flickStep > lastFlickStep && flickStep >= 0 && flickStep <= 18) {
+          lastFlickStep = flickStep;
+          sound.playCardFlick(clampedU, speedNorm);
+        }
+
         if (rawU >= 1) return;
       }
       if (typeof window.requestAnimationFrame === 'function') {
@@ -168,11 +262,17 @@ export function WelcomeIntro({children}) {
       rafId = window.requestAnimationFrame(tick);
     }
 
-    const splitTimer = window.setTimeout(() => setStage('splitting'), SPLIT_AT_MS);
+    const splitTimer = window.setTimeout(() => {
+      sound.playCurtainSplit();
+      setStage('splitting');
+    }, SPLIT_AT_MS);
     const doneTimer = window.setTimeout(finishNow, FINISH_AT_MS);
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onMotionChange = event => { if (event.matches) finishNow(); };
-    const onKeyDown = event => { if (event.key === 'Escape') finishNow(); };
+    const onKeyDown = event => {
+      sound.unlock();
+      if (event.key === 'Escape') finishNow();
+    };
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKeyDown);
@@ -184,13 +284,69 @@ export function WelcomeIntro({children}) {
       }
       window.clearTimeout(splitTimer);
       window.clearTimeout(doneTimer);
+      sound.dispose();
       document.body.style.overflow = overflow;
       document.removeEventListener('keydown', onKeyDown);
       motion.removeEventListener('change', onMotionChange);
     };
-  }, [stage === 'done']);
+  }, [stage === 'playing' || stage === 'splitting']);
+
+  const handleEnter = withSound => {
+    try { localStorage.setItem('rahmawan-sound', String(withSound)); } catch { /* ignore */ }
+    if (withSound) {
+      const bus = getSharedAudioBus();
+      bus.unlock();
+      bus.preloadSamples(ALL_PRELOAD_AUDIO);
+    }
+    setStage('playing');
+  };
 
   if (stage === 'done') return children;
+
+  if (stage === 'gate') {
+    return (
+      <div
+        className="welcome-intro welcome-intro-gate"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Enter ItsHansDev Portfolio"
+      >
+        <div className="welcome-corners welcome-corners-gate" aria-hidden="true">
+          <span className="wc-dot wc-tl" />
+          <span className="wc-dot wc-tr" />
+          <span className="wc-dot wc-bl" />
+          <span className="wc-dot wc-br" />
+        </div>
+
+        <div className="welcome-gate-card">
+          <p className="welcome-gate-eyebrow">RAH MA WAN · PORTFOLIO</p>
+          <p className="welcome-gate-brand">
+            ItsHansDev<span className="welcome-brand-dot" />
+          </p>
+          <button
+            type="button"
+            className="welcome-enter-btn"
+            onClick={() => handleEnter(true)}
+            autoFocus
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <span>Enter Portfolio</span>
+          </button>
+          <button
+            type="button"
+            className="welcome-enter-silent"
+            onClick={() => handleEnter(false)}
+          >
+            Enter without sound
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const splitting = stage === 'splitting';
 
