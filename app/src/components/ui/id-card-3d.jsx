@@ -256,6 +256,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef,
     j2Lerped: new THREE.Vector3(ANCHOR[0], ANCHOR[1] - ROPE_SEG_LEN * 2, 0),
     lerpInit: false,
     peakFallSpeed: 0,
+    ribbonSynced: false,
   }), [slotPivotY]);
 
   useEffect(() => {
@@ -439,7 +440,14 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef,
       }
     }
 
-    // 3. Smooth exponential interpolation on rope nodes for fluid curve rendering
+    // 3. Smooth exponential interpolation on rope nodes — skip geometry rebuilds when badge is resting still
+    const cardLin = card.current.linvel();
+    const cardAng = card.current.angvel();
+    const motionMag = Math.hypot(cardLin.x, cardLin.y, cardLin.z) + Math.hypot(cardAng.x, cardAng.y, cardAng.z);
+    const isMoving = dragged || !scratch.ribbonSynced || motionMag > 0.008 || Math.abs(scratch.backVRoll) > 0.004;
+
+    if (!isMoving) return;
+
     const pFixed = fixed.current.translation();
     const p1 = j1.current.translation();
     const p2 = j2.current.translation();
@@ -459,6 +467,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef,
       scratch.j1Lerped.lerp(scratch.vec.set(p1.x, p1.y, p1.z), smooth1);
       scratch.j2Lerped.lerp(scratch.vec.set(p2.x, p2.y, p2.z), smooth2);
     }
+    scratch.ribbonSynced = true;
 
     // Spline runs from card's actual D-ring up through j2 -> j1 -> fixed anchor (zero gap even when stretched!)
     scratch.curve.points[0].copy(scratch.dRingWorld);
@@ -784,8 +793,8 @@ export default function IdCard3D({onReady, onUnavailable, controllerRef, soundEn
         eventPrefix="client"
         frameloop={inView ? 'always' : 'demand'}
         camera={{position: [0, 0.02, 7.55], fov: 34}}
-        dpr={[1, 1.5]}
-        gl={{alpha: true, antialias: true, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping}}
+        dpr={typeof window !== 'undefined' && (window.innerWidth <= 768 || (navigator.hardwareConcurrency || 8) <= 4) ? [1, 1.25] : [1, 1.4]}
+        gl={{alpha: true, antialias: true, powerPreference: 'default', toneMapping: THREE.NoToneMapping}}
         onCreated={({gl}) => {
           gl.outputColorSpace = THREE.SRGBColorSpace;
           gl.domElement.setAttribute('aria-hidden', 'true');

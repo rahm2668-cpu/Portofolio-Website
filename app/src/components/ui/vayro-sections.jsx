@@ -316,10 +316,23 @@ export function VayroAboutBand() {
 }
 
 export function VayroGalleryBand() {
+  const bandRef = useRef(null);
+  const [inView, setInView] = useState(true);
   const loopItems = [...MARQUEE_CARDS, ...MARQUEE_CARDS];
 
+  useEffect(() => {
+    const el = bandRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      entries => setInView(entries.some(entry => entry.isIntersecting)),
+      {rootMargin: '160px 0px'},
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="v-band v-gallery-band" aria-label="Selected project previews">
+    <div ref={bandRef} className={'v-band v-gallery-band' + (inView ? '' : ' is-offscreen')} aria-label="Selected project previews">
       <div className="v-marquee-viewport">
         <div className="v-marquee-track">
           {loopItems.map((item, idx) => {
@@ -455,7 +468,7 @@ export function VayroWorkShowcase() {
                         alt={project.slides[0][1] + ' — ' + project.title}
                         width="720"
                         height="460"
-                        loading={index === 0 ? 'eager' : 'lazy'}
+                        loading="lazy"
                         decoding="async"
                       />
                       <div className="v-work-deck-scrim" aria-hidden="true" />

@@ -11,16 +11,41 @@ export const PRELOADER_PHOTOS = [
   '/assets/profile/poses/pose-6-namaste.png',
 ];
 
-const ALL_PRELOAD_AUDIO = [
+const GATE_AUDIO_PRELOAD = [
+  '/assets/audio/opening-bloom.wav?v=4d',
+];
+
+const OPENING_AUDIO_PRELOAD = [
   '/assets/audio/opening-bloom.wav?v=4d',
   '/assets/audio/opening-brand.wav?v=4d',
   '/assets/audio/opening-card-flick.wav?v=4d',
   '/assets/audio/opening-curtain.wav?v=4d',
-  '/assets/audio/card-drop-catch.wav?v=4d',
-  '/assets/audio/card-grab.wav?v=4d',
-  '/assets/audio/card-release-snap.wav?v=4d',
-  '/assets/audio/card-nudge.wav?v=4d',
 ];
+
+let prefetched3D = false;
+function warmPrefetch3DChunk() {
+  if (prefetched3D || typeof window === 'undefined') return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  prefetched3D = true;
+  const run = () => { import('./id-card-3d.jsx').catch(() => {}); };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(run, {timeout: 1200});
+  } else if (typeof window.requestAnimationFrame === 'function' && typeof document.createElement === 'function') {
+    Promise.resolve().then(run);
+  }
+}
+
+let predecodedPoses = false;
+function warmDecodePreloaderPhotos() {
+  if (predecodedPoses || typeof Image !== 'function') return;
+  predecodedPoses = true;
+  for (const src of PRELOADER_PHOTOS) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    img.decode?.().catch(() => {});
+  }
+}
 
 const CARD_COUNT_PER_SIDE = 10;
 
@@ -150,11 +175,14 @@ export function WelcomeIntro({children}) {
     return () => window.removeEventListener('rahmawan:replay-intro', onReplay);
   }, []);
 
-  // Preload all 8 studio 4D WAVs quietly while waiting on the editorial entry gate
+  // Staged lightweight preload on the entry gate: warm-decode pose photos, prefetch 3D chunk, and only 1 small bloom WAV
   useEffect(() => {
     if (stage !== 'gate') return;
-    const bus = getSharedAudioBus();
-    bus.preloadSamples(ALL_PRELOAD_AUDIO);
+    if (isSoundEnabled()) {
+      getSharedAudioBus().preloadSamples(GATE_AUDIO_PRELOAD);
+    }
+    warmDecodePreloaderPhotos();
+    warmPrefetch3DChunk();
 
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -296,8 +324,9 @@ export function WelcomeIntro({children}) {
     if (withSound) {
       const bus = getSharedAudioBus();
       bus.unlock();
-      bus.preloadSamples(ALL_PRELOAD_AUDIO);
+      bus.preloadSamples(OPENING_AUDIO_PRELOAD);
     }
+    warmPrefetch3DChunk();
     setStage('playing');
   };
 
@@ -369,7 +398,7 @@ export function WelcomeIntro({children}) {
                 className={'welcome-card welcome-card-left tone-' + card.tone}
                 style={{zIndex: 100 - card.index}}
               >
-                <img src={card.src} alt="" width="240" height="214" loading="eager" decoding="sync" fetchPriority="high" />
+                <img src={card.src} alt="" width="240" height="214" loading="eager" decoding="async" />
               </div>
             ))}
           </div>
@@ -385,7 +414,7 @@ export function WelcomeIntro({children}) {
                 className={'welcome-card welcome-card-right tone-' + card.tone}
                 style={{zIndex: 100 - card.index}}
               >
-                <img src={card.src} alt="" width="240" height="214" loading="eager" decoding="sync" fetchPriority="high" />
+                <img src={card.src} alt="" width="240" height="214" loading="eager" decoding="async" />
               </div>
             ))}
           </div>

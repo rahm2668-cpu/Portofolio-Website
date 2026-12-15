@@ -281,14 +281,15 @@
     inset: auto 14px 14px;
     padding: 12px 14px;
     border-radius: 10px;
-    background: rgba(7, 12, 20, .74);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(7, 12, 20, .86);
+    border: 1px solid rgba(255, 255, 255, .14);
     display: flex;
     align-items: center;
     gap: 10px;
     color: #F8F6F1;
+  }
+  .v-gallery-band.is-offscreen .v-marquee-track {
+    animation-play-state: paused;
   }
   .v-mono-tag {
     font-family: var(--v-mono);

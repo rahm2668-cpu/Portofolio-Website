@@ -50,12 +50,14 @@ function drawSteppedNavyFooter(ctx, w, h) {
 }
 
 export async function createFrontCardTexture(THREE, portraitSrc = '/assets/profile/rahmawan-card.jpg') {
+  const scale = 0.75;
   const w = 1024;
   const h = 1556;
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
   const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
 
   if (document.fonts?.ready) {
     try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]); } catch { /* ignore */ }
@@ -88,18 +90,20 @@ export async function createFrontCardTexture(THREE, portraitSrc = '/assets/profi
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 4;
   texture.needsUpdate = true;
   return texture;
 }
 
 export function createBackCardTexture(THREE) {
+  const scale = 0.75;
   const w = 1024;
   const h = 1556;
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = Math.round(w * scale);
+  canvas.height = Math.round(h * scale);
   const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
 
   // Deep Navy satin backdrop
   const bg = ctx.createLinearGradient(0, 0, w, h);
@@ -154,7 +158,7 @@ export function createBackCardTexture(THREE) {
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 4;
   texture.needsUpdate = true;
   return texture;
 }
