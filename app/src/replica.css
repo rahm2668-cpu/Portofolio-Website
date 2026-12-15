@@ -318,7 +318,7 @@
   }
   .hero-visual {
     position: relative;
-    z-index: 5;
+    z-index: 12;
     width: 100%;
     display: flex;
     justify-content: center;

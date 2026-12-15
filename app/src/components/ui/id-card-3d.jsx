@@ -1,4 +1,4 @@
-import React, {Suspense, useEffect, useMemo, useRef, useState} from 'react';
+import React, {Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import * as THREE from 'three';
 import {Canvas, useFrame, useThree} from '@react-three/fiber';
 import {Environment, Lightformer} from '@react-three/drei';
@@ -364,7 +364,7 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef,
 
       // Soft elastic clamp beyond rest lanyard length so pulling feels physical & weighty
       const restDist = ROPE_SEG_LEN * 3 + slotPivotY;
-      const maxStretch = 1.45;
+      const maxStretch = 1.85;
       const relX = targetX - ANCHOR[0];
       const relY = targetY - ANCHOR[1];
       const dist = Math.hypot(relX, relY);
@@ -673,6 +673,35 @@ function LanyardBadgeScene({onReady, controllerRef, onCursorChange, draggingRef,
   );
 }
 
+function CameraFrustumSync({wrapRef}) {
+  const camera = useThree(state => state.camera);
+  const size = useThree(state => state.size);
+
+  // Keep the card's exact pixel size & vertical rest position while extending the WebGL frustum downward
+  // so pulling the ID card down over mobile hero copy never clips against the bottom of the canvas.
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    if (!el || !camera?.isPerspectiveCamera || size.height <= 0) return;
+    const raw = parseFloat(window.getComputedStyle(el).getPropertyValue('--id-canvas-extra-bottom')) || 0;
+    const extraBottom = Math.max(0, Math.min(raw, size.height - 200));
+    const refHeight = size.height - extraBottom;
+    if (extraBottom > 0.5 && refHeight > 0 && size.width > 0) {
+      camera.setViewOffset(size.width, refHeight, 0, 0, size.width, size.height);
+    } else {
+      camera.clearViewOffset();
+    }
+    camera.updateProjectionMatrix();
+    return () => {
+      if (camera?.isPerspectiveCamera) {
+        camera.clearViewOffset();
+        camera.updateProjectionMatrix();
+      }
+    };
+  }, [camera, size.width, size.height, wrapRef]);
+
+  return null;
+}
+
 export default function IdCard3D({onReady, onUnavailable, controllerRef, soundEnabled = true}) {
   const wrapRef = useRef(null);
   const draggingRef = useRef(false);
@@ -804,6 +833,7 @@ export default function IdCard3D({onReady, onUnavailable, controllerRef, soundEn
           });
         }}
       >
+        <CameraFrustumSync wrapRef={wrapRef} />
         <Suspense fallback={null}>
           <Physics gravity={[0, -20, 0]} interpolate timeStep={1 / 60}>
             <LanyardBadgeScene

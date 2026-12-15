@@ -1,26 +1,56 @@
-export const profile = 'Management graduate pairing office administration, Microsoft Excel data tracking, and hotel People & Culture HRIS practice with full-stack web development.';
+export const profile = 'Management graduate pairing office administration, Microsoft Excel data tracking, and hospitality HRIS & finance practice with full-stack web development.';
 export const professionalTitle = 'Administration | AI-Native Full Stack Developer';
 // Keep the complete LinkedIn URL confirmed by Rahmawan; the CV uses an abbreviated link.
 export const contact = {email:'halo@itshans.dev',phone:'+62 878-4311-0141',tel:'+6287843110141',whatsapp:'https://wa.me/6287843110141',linkedin:'https://www.linkedin.com/in/rahmawan-9a3395215/'};
-export const featuredPractice = {
- title:'Hotel People & Culture Operations Simulation',
- subtitle:'GajiHub Free-Trial Sandbox & Excel · Self-Initiated 4-Star Hotel Case Study',
- date:'2026',
- metrics:[
-  ['160','Fictional hotel records · 8 depts · 4 shifts'],
-  ['1,600','Multi-shift attendance logs imported'],
-  ['8-Sheet','Linked Excel workbook (SUMIFS, COUNTIFS, IF)'],
- ],
- points:[
-  'Configured a practice hotel HRIS setup in GajiHub (free-trial sandbox) with 160 fictional hotel records (150 workers and 10 trainees) across 8 departments and 4 shifts, importing 1,600 multi-shift attendance logs, 68 annual leave balances, 4 draft vacancies, and 4 monthly engagement events.',
-  'Practiced monthly payroll preparation for 82 permanent and contract staff (checked against the 2026 Bandung UMK floor) alongside a separate payout tracker for 78 daily workers, casuals, and trainees across 1,107 shift-days with 1.5x overtime calculation.',
-  'Built an 8-sheet Excel workbook using linked formulas (SUMIFS, COUNTIFS, IF) covering 3,904 monthly canteen meal counts, onboarding and exit checklists (3-day Paklaring target), training logs, 10-trainee evaluations, and basic BPJS, PPh 21 TER, and PP 35/2021 reference tracking.',
- ],
-};
+export const practiceProjects = [
+ {
+  id:'pc-coordinator',
+  eyebrow:'P&C COORDINATOR PRACTICE · 2026',
+  badge:'14-Slide Portfolio PDF',
+  title:'Hotel People & Culture Operations Simulation',
+  subtitle:'GajiHub Free-Trial Sandbox & 8-Sheet Excel · Bandung Heritage Hotel (Fictional 4-Star Study)',
+  date:'2026',
+  tools:['GajiHub HRIS Sandbox','Excel (1,346 Formulas)','BPJS · PPh 21 TER · PP 35/2021'],
+  pdfUrl:'/assets/portfolios/Hotel-PC-Operations-Practice-Portfolio.pdf',
+  pdfLabel:'View P&C Portfolio PDF',
+  metrics:[
+   ['160','Active records · 8 depts · 4 shifts'],
+   ['1,600','Multi-shift attendance logs'],
+   ['Rp 622.6M','82-staff & 78 DW/trainee sheets'],
+  ],
+  points:[
+   'Configured a practice hotel HRIS setup in GajiHub (free-trial sandbox) with 160 fictional records (150 workers + 10 trainees separated per Permenaker 6/2020) across 8 departments and 4 shifts, importing 1,600 attendance logs, 68 leave balances, 4 draft vacancies, and 4 engagement events.',
+   'Practiced monthly payroll prep for 82 permanent/contract staff (Rp 451.05M, verified above the 2026 Bandung UMK floor) alongside a separate 78-talent DW, casual, and trainee payout tracker (Rp 171.52M across 1,107 shift-days with 1.5x overtime).',
+   'Built an 8-sheet linked Excel workbook (1,346 live formulas: SUMIFS, COUNTIFS, IF) covering 3,904 monthly canteen meals, onboarding/exit checklists (3-day Paklaring target), L&D logs (3,018 hrs), 10-trainee rubrics, and BPJS, PPh 21 TER, and PP 35/2021 tracking.',
+  ],
+ },
+ {
+  id:'fat-hospitality',
+  eyebrow:'FINANCE, ACCOUNTING & TAX PRACTICE · 2026',
+  badge:'15-Slide Portfolio PDF',
+  title:'Hospitality Finance, Accounting & Tax Simulation',
+  subtitle:'Xero Cloud Accounting & Excel · Sora Boutique Hotel Bandung (Fictional Case Study)',
+  date:'2026',
+  tools:['Xero Cloud Accounting','49-Account USALI COA','PB1 10% · PPh 23 · PPh 21 TER'],
+  pdfUrl:'/assets/portfolios/Hotel-FAT-Xero-Practice-Portfolio.pdf',
+  pdfLabel:'View FAT Portfolio PDF',
+  metrics:[
+   ['15 / 15','Hospitality FAT workflows'],
+   ['100%','Bank & tax reconciled (Rp 0 diff)'],
+   ['Rp 134.7M','Monthly net profit · 41.6% margin'],
+  ],
+  points:[
+   'Modeled end-to-end monthly hotel bookkeeping in Xero Cloud Accounting using a 49-account USALI Chart of Accounts across 3 department tracking categories (Room Division, F&B, Admin & General) for Rp 324M base revenue (Rp 392.04M incl. 21%++ tax & service) at 70% occupancy.',
+   'Executed 3-way matching (PO + Receiving + Invoice PDFs) across 11 vendor bills (Rp 115.35M), BCA batch disbursements, OTA (15%) & EDC (1.5%) commission reconciliation, and 100% Bank BCA & Petty Cash reconciliation (Rp 296.85M, Rp 0 variance).',
+   'Completed 100% Xero-to-Excel tax equalization (PB1 10% Rp 35.64M, PPh 23 2% Rp 650K, PPh 21 TER & BPJS Rp 5.60M), 19-account Xero Budget Manager variance tracking (+0.6% vs budget), 6 closing journals, Lock Date, and a balanced Trial Balance (Rp 954.35M).',
+  ],
+ },
+];
+export const featuredPractice = practiceProjects[0];
 export const experience = [
  {company:'Codealpha',role:'Front End Developer Internship',date:'2026',location:'Remote',points:['Built responsive web pages from given design briefs and checked layouts across desktop and mobile screens.','Documented weekly task progress and refined UI components based on reviewer feedback before each deadline.']},
  {company:'Core Initiative × Rakamin Academy',role:'Project-Based Virtual Intern · Front End Developer',date:'2025',location:'Depok',points:['Completed assigned front-end tasks using structured page layouts and reusable components within project timelines.','Worked with team reviewers to fix layout issues and submit clear task documentation at each checkpoint.']},
- {company:'Self-Employed Digital Services',role:'Web & Digital Invitations',date:'2022–2025',location:'Freelance, Garut',points:['Created custom websites and digital wedding invitations for local clients based on their briefs and event dates.','Handled client inquiries, revision requests, order schedules, and payment records independently using spreadsheets.']},
+ {company:'Self-Employed Digital Services',role:'Web & Digital Invitations',date:'2022–Present',location:'Freelance, Garut',points:['Created custom websites and digital wedding invitations for local clients based on their briefs and event dates.','Handled client inquiries, revision requests, order schedules, and payment records independently using spreadsheets.']},
  {company:'CV. Martiel Cahaya Perkasa',role:'Administration Staff',date:'2021–2022',location:'Bandung',points:['Handled daily data entry, updates, and checking in Microsoft Excel so operational records stayed accurate and up to date.','Organized physical and digital document files into a clear archive system for fast lookup during internal checks.','Drafted routine administrative letters and periodic reports to support follow-up by supervisors.','Followed up on administrative forms with internal teams to keep daily office workflows on schedule.']},
  {company:'Grab',role:'Part-Time Driver',date:'2019–2020',points:['Completed daily passenger trips across local routes with clear communication and reliable arrival times.','Managed daily driving schedules and trip targets independently while balancing university coursework.']}
 ];
@@ -28,7 +58,7 @@ export const organizations = [
  {company:'Badan Eksekutif Mahasiswa (BEM) · Universitas Garut',role:'Ministry of External Relations',date:'2019–2020',points:['Handled correspondence and routine coordination between campus student groups and external partners.','Helped prepare event letters, attendance lists, and basic administrative files for organization activities.']},
  {company:'BEM Sport and Art Competition Vol. 2',role:'Public Relations Committee',date:'2019',points:['Shared registration guidelines and schedule updates with participants and external contacts.','Answered participant questions politely and passed schedule changes across event committees.']}
 ];
-export const skills=['Document Archiving','Employee Records','Attendance & Leave','Onboarding Checklists','GajiHub HRIS Practice','Excel (SUMIFS / Pivot)','Team Coordination','Attention to Detail','Problem Solving','EN / ID Bilingual'];
+export const skills=['Document Archiving','Employee Records','Attendance & Leave','Onboarding Checklists','GajiHub HRIS Practice','Xero Accounting Practice','Excel (SUMIFS / Pivot)','Team Coordination','Attention to Detail','EN / ID Bilingual'];
 export const tools = [
  ['Microsoft Excel','SUMIFS, COUNTIFS, Pivot Table & data tracking','excel'],
  ['Microsoft Word','Administrative letters, checklists, and reports','word'],

@@ -65,3 +65,31 @@ test('Single-page architecture, ItsHansDev rolling header, Rah Ma Wan centered c
     assert.match(app, new RegExp(`id="${id}"`), `Missing section #${id}`);
   }
 });
+
+test('3D ID card extends downward WebGL runway with pixel-exact setViewOffset frustum sync so mobile drag never clips', async () => {
+  const cardCss = readFileSync(new URL('../src/components/ui/id-card-hero.css', import.meta.url), 'utf8');
+  const card3d = readFileSync(new URL('../src/components/ui/id-card-3d.jsx', import.meta.url), 'utf8');
+  assert.match(cardCss, /--id-canvas-extra-bottom:\s*380/);
+  assert.match(cardCss, /bottom:\s*calc\(-84px - var\(--id-canvas-extra-bottom\) \* 1px\)/);
+  assert.match(card3d, /camera\.setViewOffset\(size\.width,\s*refHeight,\s*0,\s*0,\s*size\.width,\s*size\.height\)/);
+
+  const THREE = await import('three');
+  for (const [w, refH, extra] of [[1440, 770, 180], [390, 504, 380]]) {
+    const fullH = refH + extra;
+    const cRef = new THREE.PerspectiveCamera(34, w / refH, 0.1, 1000);
+    cRef.position.set(0, 0.02, 7.55);
+    cRef.updateMatrixWorld();
+
+    const cNew = new THREE.PerspectiveCamera(34, w / fullH, 0.1, 1000);
+    cNew.position.set(0, 0.02, 7.55);
+    cNew.updateMatrixWorld();
+    cNew.setViewOffset(w, refH, 0, 0, w, fullH);
+
+    for (const [x, y] of [[0.81, 1.23], [-0.81, -1.23], [0, -2.8]]) {
+      const pRef = new THREE.Vector3(x, y, 0).project(cRef);
+      const pNew = new THREE.Vector3(x, y, 0).project(cNew);
+      assert.ok(Math.abs((pRef.x * 0.5 + 0.5) * w - (pNew.x * 0.5 + 0.5) * w) < 0.01);
+      assert.ok(Math.abs((0.5 - pRef.y * 0.5) * refH - (0.5 - pNew.y * 0.5) * fullH) < 0.01);
+    }
+  }
+});

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import test from 'node:test';
 
@@ -63,6 +63,13 @@ test('Vayro-inspired Section 2 through Footer render authentic Rah Ma Wan conten
   assert.match(html, /Self-Employed Digital Services/);
   assert.match(html, /Hotel People &amp; Culture Operations Simulation/);
   assert.match(html, /GajiHub/);
+  assert.match(html, /Hospitality Finance, Accounting &amp; Tax Simulation/);
+  assert.match(html, /Xero Cloud Accounting/);
+  assert.match(html, /\/assets\/portfolios\/Hotel-PC-Operations-Practice-Portfolio\.pdf/);
+  assert.match(html, /\/assets\/portfolios\/Hotel-FAT-Xero-Practice-Portfolio\.pdf/);
+  assert.ok(existsSync(new URL('../public/assets/profile/Rahmawan-CV.pdf', import.meta.url)), 'Latest CV PDF exists');
+  assert.ok(existsSync(new URL('../public/assets/portfolios/Hotel-PC-Operations-Practice-Portfolio.pdf', import.meta.url)), 'P&C practice PDF exists');
+  assert.ok(existsSync(new URL('../public/assets/portfolios/Hotel-FAT-Xero-Practice-Portfolio.pdf', import.meta.url)), 'FAT practice PDF exists');
   assert.match(html, /STEP 001/);
   assert.match(html, /UNIVERSITAS GARUT/);
   assert.match(html, /Academic Achievement Scholarship \(PPA\)/);

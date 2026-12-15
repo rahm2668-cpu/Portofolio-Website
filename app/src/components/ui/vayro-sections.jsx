@@ -3,8 +3,8 @@ import {
   certificates,
   contact,
   experience,
-  featuredPractice,
   organizations,
+  practiceProjects,
   projects,
   skills,
   tools,
@@ -276,7 +276,7 @@ export function VayroAboutBand() {
           <div className="v-about-left">
             <p className="v-body-muted">
               Management graduate from Universitas Garut experienced in office administration,
-              Microsoft Excel tracking, GajiHub HRIS practice, and full-stack web engineering.
+              Microsoft Excel tracking, hospitality HRIS &amp; Xero accounting practice, and full-stack web engineering.
             </p>
             <a className="v-pill v-pill-outline" href="#experience">
               <span>How I work</span>
@@ -654,29 +654,68 @@ export function VayroProcessBand({id = 'experience'} = {}) {
         </div>
       </div>
 
-      {/* Featured People & Culture Practice Case Study from latest CV */}
-      <div className="v-container v-practice-wrap">
-        <div className="v-practice-card">
-          <div className="v-practice-head">
-            <div>
-              <span className="v-mono-tag-dark">(FEATURED PRACTICE PROJECT · {featuredPractice.date})</span>
-              <h3 className="v-practice-title">{featuredPractice.title}</h3>
-              <p className="v-practice-sub">{featuredPractice.subtitle}</p>
-            </div>
-            <div className="v-practice-metrics">
-              {featuredPractice.metrics.map(([num, label]) => (
-                <div key={label} className="v-practice-metric">
-                  <strong className="tabular-nums">{num}</strong>
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
+      {/* Self-Initiated Hospitality Practice Projects (P&C Coordinator + FAT) */}
+      <div id="practice-projects" className="v-container v-practice-wrap">
+        <div className="v-practice-section-head">
+          <div>
+            <span className="v-mono-eyebrow v-mono-eyebrow-dark">
+              (SELF-INITIATED PRACTICE PROJECTS · 01 TO {String(practiceProjects.length).padStart(2, '0')})
+            </span>
+            <h3 className="v-section-h2 v-section-h2-dark">Personal Practice Portfolios</h3>
           </div>
-          <ul className="v-process-points v-practice-points">
-            {featuredPractice.points.map(point => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
+          <p className="v-body-dark-muted v-practice-section-sub">
+            Two hands-on hospitality case studies built with synthetic datasets in GajiHub HRIS, Xero Cloud Accounting, and Microsoft Excel—complete with full slide decks.
+          </p>
+        </div>
+
+        <div className="v-practice-grid">
+          {practiceProjects.map((practice, idx) => (
+            <article key={practice.id} className="v-practice-card">
+              <div className="v-practice-card-top">
+                <span className="v-mono-tag-dark">
+                  {String(idx + 1).padStart(2, '0')} · {practice.eyebrow}
+                </span>
+                <span className="v-practice-badge">{practice.badge}</span>
+              </div>
+
+              <h4 className="v-practice-title">{practice.title}</h4>
+              <p className="v-practice-sub">{practice.subtitle}</p>
+
+              <div className="v-practice-metrics">
+                {practice.metrics.map(([num, label]) => (
+                  <div key={label} className="v-practice-metric">
+                    <strong className="tabular-nums">{num}</strong>
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="v-practice-tools" aria-label="Tools and standards used">
+                {practice.tools.map(tool => (
+                  <span key={tool} className="v-practice-tool-chip">{tool}</span>
+                ))}
+              </div>
+
+              <ul className="v-process-points v-practice-points">
+                {practice.points.map(point => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+
+              <div className="v-practice-footer">
+                <span className="v-practice-note">Synthetic hotel dataset · Full slide deck</span>
+                <a
+                  className="v-pill v-pill-white v-practice-cta"
+                  href={practice.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{practice.pdfLabel}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

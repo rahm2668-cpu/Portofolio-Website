@@ -851,67 +851,149 @@
     opacity: .7;
   }
 
-  /* Featured People & Culture Practice Case Study card inside #experience */
+  /* Self-Initiated Hospitality Practice Projects (2-Card Showcase) inside #experience */
   .v-practice-wrap {
-    margin-top: 56px;
-    padding-top: 56px;
+    margin-top: 64px;
+    padding-top: 64px;
     border-top: 1px solid var(--v-dark-line);
+    scroll-margin-top: 96px;
+  }
+  .v-practice-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 40px;
+  }
+  .v-practice-section-sub {
+    max-width: 44ch;
+  }
+  .v-practice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
   }
   .v-practice-card {
-    padding: 34px 36px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 32px;
     border-radius: 22px;
     background: var(--v-dark-elevated);
     border: 1px solid var(--v-dark-line);
+    transition: border-color .24s ease, transform .24s cubic-bezier(.22, 1, .36, 1);
   }
-  .v-practice-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr);
-    gap: 32px;
-    align-items: start;
-    padding-bottom: 24px;
-    margin-bottom: 22px;
-    border-bottom: 1px solid var(--v-dark-line);
+  .v-practice-card:hover {
+    border-color: rgba(197, 162, 93, .42);
+  }
+  .v-practice-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .v-practice-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 9999px;
+    border: 1px solid rgba(197, 162, 93, .45);
+    background: rgba(197, 162, 93, .11);
+    font-family: var(--v-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: #E3C685;
+    white-space: nowrap;
   }
   .v-practice-title {
-    margin: 10px 0 6px;
-    font-size: clamp(22px, 2.2vw, 30px);
+    margin: 0 0 8px;
+    font-size: clamp(21px, 2vw, 27px);
     font-weight: 600;
-    line-height: 1.15;
+    line-height: 1.18;
     letter-spacing: -.03em;
     color: var(--v-dark-ink);
   }
   .v-practice-sub {
-    margin: 0;
-    font-size: 14px;
+    margin: 0 0 22px;
+    font-size: 13.5px;
+    line-height: 1.55;
     color: var(--v-dark-muted);
   }
   .v-practice-metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 10px;
+    margin-bottom: 18px;
   }
   .v-practice-metric {
-    padding: 14px 16px;
+    padding: 13px 14px;
     border-radius: 14px;
-    background: rgba(255, 255, 255, .04);
+    background: rgba(255, 255, 255, .035);
     border: 1px solid var(--v-dark-line);
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
   .v-practice-metric strong {
-    font-size: 22px;
+    font-size: 18.5px;
     font-weight: 600;
     letter-spacing: -.03em;
     color: #E3C685;
+    line-height: 1.15;
   }
   .v-practice-metric span {
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: 11.5px;
+    line-height: 1.4;
     color: var(--v-dark-muted);
+  }
+  .v-practice-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--v-dark-line);
+  }
+  .v-practice-tool-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .1);
+    font-family: var(--v-mono);
+    font-size: 11px;
+    color: #D7DFEC;
   }
   .v-practice-points {
     color: #C4CDD9;
+    font-size: 14px;
+    line-height: 1.68;
+    margin-bottom: 26px;
+  }
+  .v-practice-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--v-dark-line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .v-practice-note {
+    font-family: var(--v-mono);
+    font-size: 11px;
+    color: var(--v-dark-muted);
+  }
+  .v-practice-cta {
+    min-height: 44px;
+    padding: 0 20px;
+    font-size: 13.5px;
+    font-weight: 600;
   }
   .v-mono-tab-idx {
     font-family: var(--v-mono);
@@ -1587,7 +1669,7 @@
     }
     .v-work-stage-grid,
     .v-work-archive .projects-list,
-    .v-practice-head {
+    .v-practice-grid {
       grid-template-columns: 1fr;
       gap: 24px;
     }
@@ -1653,6 +1735,9 @@
     .v-practice-metrics {
       grid-template-columns: 1fr;
     }
+    .v-practice-cta {
+      width: 100%;
+    }
     .v-stats-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1673,6 +1758,7 @@
       min-height: 340px;
     }
     .v-process-header,
+    .v-practice-section-head,
     .v-carousel-header,
     .v-work-archive-head {
       flex-direction: column;
